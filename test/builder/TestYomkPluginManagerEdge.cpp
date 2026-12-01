@@ -43,13 +43,10 @@ static bool isNo(const yomk::payload::Response& r)
 
 static std::string respString(const yomk::payload::Response& r)
 {
-    if (r.data && r.data->name() == "String")
+    auto p = yomk::msgs::unpack<yomk::msgs::String>(r.data);
+    if (p)
     {
-        auto p = std::dynamic_pointer_cast<yomk::msgs::String>(r.data);
-        if (p)
-        {
-            return p->d;
-        }
+        return p->d;
     }
     return "";
 }

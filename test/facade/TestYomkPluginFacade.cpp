@@ -36,13 +36,10 @@ static bool isNo(const yomk::payload::Response& r)
 
 static std::string respString(const yomk::payload::Response& r)
 {
-    if (r.data && r.data->name() == "String")
+    auto p = yomk::msgs::unpack<yomk::msgs::String>(r.data);
+    if (p)
     {
-        auto p = std::dynamic_pointer_cast<yomk::msgs::String>(r.data);
-        if (p)
-        {
-            return p->d;
-        }
+        return p->d;
     }
     return "";
 }
@@ -79,7 +76,7 @@ int main()
     resp = yomk::plug_sys().get_info();
     check(isOk(resp), "get_info() returns Succeeded");
     auto info = yomk::msgs::unpack<yomk::msgs::plug_sys::BuilderInfo>(resp.data);
-    check(info != nullptr, "get_info() unpacks BuilderInfo");
+    check(static_cast<bool>(info), "get_info() unpacks BuilderInfo");
     check(
         info && info->d.path.empty() && info->d.result.empty() && info->d.plugins == 0 && info->d.instances == 0 &&
             info->d.entries.empty(),

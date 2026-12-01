@@ -15,24 +15,22 @@ YomkPluginLoader::YomkPluginLoader(YomkServer* server) : YomkService(server)
 
 int YomkPluginLoader::init()
 {
-    installFunc("/load", &YomkPluginLoader::load, yomk::msgs::plug_sys::PluginLoadReq::kName, yomk::url::plug_sys::loaderLoadDesc);
-    installFunc("/unload", &YomkPluginLoader::unload, yomk::msgs::String::kName, yomk::url::plug_sys::loaderUnloadDesc);
-    installFunc("/get_meta", &YomkPluginLoader::getMeta, yomk::msgs::String::kName, yomk::url::plug_sys::loaderGetMetaDesc);
-    installFunc("/create", &YomkPluginLoader::createInstance, yomk::msgs::plug_sys::CreateReq::kName, yomk::url::plug_sys::loaderCreateDesc);
-    installFunc("/delete", &YomkPluginLoader::deleteInstance, yomk::msgs::plug_sys::PluginInstance::kName, yomk::url::plug_sys::loaderDeleteDesc);
+    installFunc("/load", &YomkPluginLoader::load, yomk::msgs::plug_sys::PluginLoadReq::kTypeName, yomk::url::plug_sys::loaderLoadDesc);
+    installFunc("/unload", &YomkPluginLoader::unload, yomk::msgs::String::kTypeName, yomk::url::plug_sys::loaderUnloadDesc);
+    installFunc("/get_meta", &YomkPluginLoader::getMeta, yomk::msgs::String::kTypeName, yomk::url::plug_sys::loaderGetMetaDesc);
+    installFunc("/create", &YomkPluginLoader::createInstance, yomk::msgs::plug_sys::CreateReq::kTypeName, yomk::url::plug_sys::loaderCreateDesc);
+    installFunc("/delete", &YomkPluginLoader::deleteInstance, yomk::msgs::plug_sys::PluginInstance::kTypeName, yomk::url::plug_sys::loaderDeleteDesc);
     return 0;
 }
 
-yomk::payload::Response YomkPluginLoader::load(YomkMsgPtr pkg)
+yomk::payload::Response YomkPluginLoader::load(YomkConstMsgPtr pkg)
 {
     try
     {
         auto data = yomk::msgs::unpack<yomk::msgs::plug_sys::PluginLoadReq>(pkg);
         if (!data)
         {
-            return {yomk::payload::ResStatus::Failed,
-                    std::string("invalid request msg type: expect ") + yomk::msgs::plug_sys::PluginLoadReq::kName +
-                        ", got " + yomk::msgs::typeOf(pkg)};
+            return {yomk::payload::ResStatus::Failed, data.error()};
         }
         void* handle = nullptr;
         YomkPluginMetaFunc metaFn = nullptr;
@@ -96,16 +94,14 @@ yomk::payload::Response YomkPluginLoader::load(YomkMsgPtr pkg)
     }
 }
 
-yomk::payload::Response YomkPluginLoader::unload(YomkMsgPtr pkg)
+yomk::payload::Response YomkPluginLoader::unload(YomkConstMsgPtr pkg)
 {
     try
     {
         auto data = yomk::msgs::unpack<yomk::msgs::String>(pkg);
         if (!data)
         {
-            return {yomk::payload::ResStatus::Failed,
-                    std::string("invalid request msg type: expect ") + yomk::msgs::String::kName +
-                        ", got " + yomk::msgs::typeOf(pkg)};
+            return {yomk::payload::ResStatus::Failed, data.error()};
         }
         const std::string pluginName = data->d;
         void* handle = nullptr;
@@ -142,16 +138,14 @@ yomk::payload::Response YomkPluginLoader::unload(YomkMsgPtr pkg)
     }
 }
 
-yomk::payload::Response YomkPluginLoader::getMeta(YomkMsgPtr pkg)
+yomk::payload::Response YomkPluginLoader::getMeta(YomkConstMsgPtr pkg)
 {
     try
     {
         auto data = yomk::msgs::unpack<yomk::msgs::String>(pkg);
         if (!data)
         {
-            return {yomk::payload::ResStatus::Failed,
-                    std::string("invalid request msg type: expect ") + yomk::msgs::String::kName +
-                        ", got " + yomk::msgs::typeOf(pkg)};
+            return {yomk::payload::ResStatus::Failed, data.error()};
         }
         std::lock_guard<std::mutex> lock(m_mutex);
         auto it = m_plugins.find(data->d);
@@ -183,16 +177,14 @@ yomk::payload::Response YomkPluginLoader::getMeta(YomkMsgPtr pkg)
     }
 }
 
-yomk::payload::Response YomkPluginLoader::createInstance(YomkMsgPtr pkg)
+yomk::payload::Response YomkPluginLoader::createInstance(YomkConstMsgPtr pkg)
 {
     try
     {
         auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::CreateReq>(pkg);
         if (!req)
         {
-            return {yomk::payload::ResStatus::Failed,
-                    std::string("invalid request msg type: expect ") + yomk::msgs::plug_sys::CreateReq::kName +
-                        ", got " + yomk::msgs::typeOf(pkg)};
+            return {yomk::payload::ResStatus::Failed, req.error()};
         }
         std::shared_ptr<YomkPluginInterface> inst;
         {
@@ -225,16 +217,14 @@ yomk::payload::Response YomkPluginLoader::createInstance(YomkMsgPtr pkg)
     }
 }
 
-yomk::payload::Response YomkPluginLoader::deleteInstance(YomkMsgPtr pkg)
+yomk::payload::Response YomkPluginLoader::deleteInstance(YomkConstMsgPtr pkg)
 {
     try
     {
         auto data = yomk::msgs::unpack<yomk::msgs::plug_sys::PluginInstance>(pkg);
         if (!data)
         {
-            return {yomk::payload::ResStatus::Failed,
-                    std::string("invalid request msg type: expect ") + yomk::msgs::plug_sys::PluginInstance::kName +
-                        ", got " + yomk::msgs::typeOf(pkg)};
+            return {yomk::payload::ResStatus::Failed, data.error()};
         }
         // 入参拷贝随请求结束释放；实例由 Manager 持有，本接口只回收存活表中的失效项
         std::lock_guard<std::mutex> lock(m_mutex);

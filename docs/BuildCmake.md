@@ -1,6 +1,6 @@
 # 构建与验证
 
-YomkPlugSys 的编译安装、下游工程 CMake 集成、安装布局与测试体系。依赖 YomkServer 3.6.18 及以上（配置期自动检测，低版本直接报错终止）。
+YomkPlugSys 的编译安装、下游工程 CMake 集成、安装布局与测试体系。依赖 YomkServer 3.9.0 及以上（配置期自动检测，低版本直接报错终止）。
 
 ## 适用与不适用
 
@@ -51,7 +51,7 @@ cmake --install build --prefix "${YOMK_PREFIX_PATH}"   # 前缀不可写时加 s
 | `<prefix>/lib/cmake/YomkPlugSys/` | find_package 导出配置 |
 | `<prefix>/bin/ExampleYomkPlugSysBuilder` | 入门示例程序 |
 
-版本检测：CMake 配置期要求 `YomkServer >= 3.6.18`（`cmake/YomkServerVersionCheck.cmake`），低版本直接 FATAL_ERROR。
+版本检测：CMake 配置期要求 `YomkServer >= 3.9.0`（`cmake/YomkServerVersionCheck.cmake`），低版本直接 FATAL_ERROR。
 
 ## 下游集成
 
@@ -109,7 +109,7 @@ cmake --build test/build -j
 
 ## 常见问题 FAQ
 
-- **cmake 报 YomkServer 版本不足？** 安装 YomkServer >= 3.6.18，确认 `CMAKE_PREFIX_PATH` 指向其安装前缀。
+- **cmake 报 YomkServer 版本不足？** 安装 YomkServer >= 3.9.0，确认 `CMAKE_PREFIX_PATH` 指向其安装前缀。
 - **安装到 /opt/yomk 提示无权限？** 脚本自动加 sudo；手动流程给 `cmake --install` 自行加 sudo。
 - **下游链接找不到 libYomkPlugSys.so？** 确认 ldconfig 已刷新（脚本自动执行）；或运行时设 `LD_LIBRARY_PATH=<prefix>/lib`。
 

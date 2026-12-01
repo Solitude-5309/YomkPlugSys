@@ -35,16 +35,16 @@ int YomkPlugSysBuilder::init()
         return -1;
     }
 
-    installFunc("/build", &YomkPlugSysBuilder::build, yomk::msgs::plug_sys::BuildReq::kName, yomk::url::plug_sys::pluginBuildDesc);
+    installFunc("/build", &YomkPlugSysBuilder::build, yomk::msgs::plug_sys::BuildReq::kTypeName, yomk::url::plug_sys::pluginBuildDesc);
     installFunc("/get_version", &YomkPlugSysBuilder::getVersion, "", yomk::url::plug_sys::pluginGetVersionDesc);
     installFunc("/get_build_info", &YomkPlugSysBuilder::getBuildInfo, "", yomk::url::plug_sys::pluginGetBuildInfoDesc);
     installFunc("/list_plugins", &YomkPlugSysBuilder::listPlugins, "", yomk::url::plug_sys::pluginListPluginsDesc);
-    installFunc("/get_plugin", &YomkPlugSysBuilder::getPlugin, yomk::msgs::String::kName, yomk::url::plug_sys::pluginGetPluginDesc);
-    installFunc("/list_instances", &YomkPlugSysBuilder::listInstances, yomk::msgs::String::kName, yomk::url::plug_sys::pluginListInstancesDesc);
-    installFunc("/get_plugin_by_instance", &YomkPlugSysBuilder::getPluginByInstance, yomk::msgs::String::kName, yomk::url::plug_sys::pluginGetPluginByInstanceDesc);
-    installFunc("/get_instance_cfg", &YomkPlugSysBuilder::getInstanceCfg, yomk::msgs::String::kName, yomk::url::plug_sys::pluginGetInstanceCfgDesc);
-    installFunc("/unload", &YomkPlugSysBuilder::unload, yomk::msgs::String::kName, yomk::url::plug_sys::pluginUnloadDesc);
-    installFunc("/try_unload", &YomkPlugSysBuilder::tryUnload, yomk::msgs::String::kName, yomk::url::plug_sys::pluginTryUnloadDesc);
+    installFunc("/get_plugin", &YomkPlugSysBuilder::getPlugin, yomk::msgs::String::kTypeName, yomk::url::plug_sys::pluginGetPluginDesc);
+    installFunc("/list_instances", &YomkPlugSysBuilder::listInstances, yomk::msgs::String::kTypeName, yomk::url::plug_sys::pluginListInstancesDesc);
+    installFunc("/get_plugin_by_instance", &YomkPlugSysBuilder::getPluginByInstance, yomk::msgs::String::kTypeName, yomk::url::plug_sys::pluginGetPluginByInstanceDesc);
+    installFunc("/get_instance_cfg", &YomkPlugSysBuilder::getInstanceCfg, yomk::msgs::String::kTypeName, yomk::url::plug_sys::pluginGetInstanceCfgDesc);
+    installFunc("/unload", &YomkPlugSysBuilder::unload, yomk::msgs::String::kTypeName, yomk::url::plug_sys::pluginUnloadDesc);
+    installFunc("/try_unload", &YomkPlugSysBuilder::tryUnload, yomk::msgs::String::kTypeName, yomk::url::plug_sys::pluginTryUnloadDesc);
     return 0;
 }
 
@@ -62,16 +62,14 @@ void YomkPlugSysBuilder::deinit()
     }
 }
 
-yomk::payload::Response YomkPlugSysBuilder::build(YomkMsgPtr pkg)
+yomk::payload::Response YomkPlugSysBuilder::build(YomkConstMsgPtr pkg)
 {
     try
     {
         auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::BuildReq>(pkg);
         if (!req)
         {
-            return {yomk::payload::ResStatus::Failed,
-                    std::string("invalid request msg type: expect ") + yomk::msgs::plug_sys::BuildReq::kName +
-                        ", got " + yomk::msgs::typeOf(pkg)};
+            return {yomk::payload::ResStatus::Failed, req.error()};
         }
 
         // 清单解析委派给内部服务：本层只消费结构化结果（目录 + 实例块表）
@@ -210,7 +208,7 @@ yomk::payload::Response YomkPlugSysBuilder::build(YomkMsgPtr pkg)
 
 // 扩展版本号：值由 CMake 编译期注入（EXTENSION_VERSION，单一来源 project(VERSION)），
 // 经 yomk::plug_sys().get_version() 对外
-yomk::payload::Response YomkPlugSysBuilder::getVersion(YomkMsgPtr pkg)
+yomk::payload::Response YomkPlugSysBuilder::getVersion(YomkConstMsgPtr pkg)
 {
     try
     {
@@ -227,7 +225,7 @@ yomk::payload::Response YomkPlugSysBuilder::getVersion(YomkMsgPtr pkg)
     }
 }
 
-yomk::payload::Response YomkPlugSysBuilder::getBuildInfo(YomkMsgPtr pkg)
+yomk::payload::Response YomkPlugSysBuilder::getBuildInfo(YomkConstMsgPtr pkg)
 {
     try
     {
@@ -251,7 +249,7 @@ yomk::payload::Response YomkPlugSysBuilder::getBuildInfo(YomkMsgPtr pkg)
 }
 
 // 代理接口：透传入参包给 Manager，参数校验与响应语义归 Manager
-yomk::payload::Response YomkPlugSysBuilder::listPlugins(YomkMsgPtr pkg)
+yomk::payload::Response YomkPlugSysBuilder::listPlugins(YomkConstMsgPtr pkg)
 {
     try
     {
@@ -268,7 +266,7 @@ yomk::payload::Response YomkPlugSysBuilder::listPlugins(YomkMsgPtr pkg)
 }
 
 // 代理接口：按插件名查询单个插件（与列表接口分离，响应 data 为单条 PluginInfo）
-yomk::payload::Response YomkPlugSysBuilder::getPlugin(YomkMsgPtr pkg)
+yomk::payload::Response YomkPlugSysBuilder::getPlugin(YomkConstMsgPtr pkg)
 {
     try
     {
@@ -284,7 +282,7 @@ yomk::payload::Response YomkPlugSysBuilder::getPlugin(YomkMsgPtr pkg)
     }
 }
 
-yomk::payload::Response YomkPlugSysBuilder::listInstances(YomkMsgPtr pkg)
+yomk::payload::Response YomkPlugSysBuilder::listInstances(YomkConstMsgPtr pkg)
 {
     try
     {
@@ -300,7 +298,7 @@ yomk::payload::Response YomkPlugSysBuilder::listInstances(YomkMsgPtr pkg)
     }
 }
 
-yomk::payload::Response YomkPlugSysBuilder::getPluginByInstance(YomkMsgPtr pkg)
+yomk::payload::Response YomkPlugSysBuilder::getPluginByInstance(YomkConstMsgPtr pkg)
 {
     try
     {
@@ -316,7 +314,7 @@ yomk::payload::Response YomkPlugSysBuilder::getPluginByInstance(YomkMsgPtr pkg)
     }
 }
 
-yomk::payload::Response YomkPlugSysBuilder::getInstanceCfg(YomkMsgPtr pkg)
+yomk::payload::Response YomkPlugSysBuilder::getInstanceCfg(YomkConstMsgPtr pkg)
 {
     try
     {
@@ -332,7 +330,7 @@ yomk::payload::Response YomkPlugSysBuilder::getInstanceCfg(YomkMsgPtr pkg)
     }
 }
 
-yomk::payload::Response YomkPlugSysBuilder::unload(YomkMsgPtr pkg)
+yomk::payload::Response YomkPlugSysBuilder::unload(YomkConstMsgPtr pkg)
 {
     try
     {
@@ -348,7 +346,7 @@ yomk::payload::Response YomkPlugSysBuilder::unload(YomkMsgPtr pkg)
     }
 }
 
-yomk::payload::Response YomkPlugSysBuilder::tryUnload(YomkMsgPtr pkg)
+yomk::payload::Response YomkPlugSysBuilder::tryUnload(YomkConstMsgPtr pkg)
 {
     try
     {

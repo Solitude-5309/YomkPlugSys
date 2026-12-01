@@ -51,9 +51,10 @@ static void expectNo(const yomk::payload::Response& r, const std::string& substr
 // 组合断言：Succeeded 且 BuilderInfo 快照的汇总与期望一致
 static void expectOkSummary(const yomk::payload::Response& r, const std::string& summary, const std::string& desc)
 {
-    auto info = isOk(r) ? yomk::msgs::unpack<yomk::msgs::plug_sys::BuilderInfo>(r.data) : nullptr;
+    auto info = yomk::msgs::unpack<yomk::msgs::plug_sys::BuilderInfo>(r.data);
     const std::string actual =
-        info ? "plugins:" + std::to_string(info->d.plugins) + " instances:" + std::to_string(info->d.instances) : "";
+        (isOk(r) && info) ? "plugins:" + std::to_string(info->d.plugins) + " instances:" + std::to_string(info->d.instances)
+                          : "";
     check(isOk(r) && actual == summary, desc + " (" + summary + ")");
 }
 
@@ -307,9 +308,9 @@ int main()
                          .url("/YomkManifestParser/parse")
                          .msg(yomk::msgs::plug_sys::BuildReq::shared(yomk::payload::plug_sys::BuildReq{fp("m-i1.yomk")}))
                          .request();
-    auto parseDump = isOk(parseResp) ? yomk::msgs::unpack<yomk::msgs::plug_sys::ManifestParseResult>(parseResp.data) : nullptr;
+    auto parseDump = yomk::msgs::unpack<yomk::msgs::plug_sys::ManifestParseResult>(parseResp.data);
     check(
-        parseDump && parseDump->d.dir == fixtureDir().string() && parseDump->d.entries.size() == 1 &&
+        isOk(parseResp) && parseDump && parseDump->d.dir == fixtureDir().string() && parseDump->d.entries.size() == 1 &&
             parseDump->d.entries[0].lineNo == 2 && parseDump->d.entries[0].instanceName == "p1" &&
             parseDump->d.entries[0].libRelPath == "libTestPlugin.so" &&
             parseDump->d.entries[0].configRelPath == "inst.txt",

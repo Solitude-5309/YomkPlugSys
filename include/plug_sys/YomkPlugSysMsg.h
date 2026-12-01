@@ -12,7 +12,7 @@
 // YomkPlugSys 扩展专属消息包（成员名均为 d,与 SDK 各 Yomk{Module}Msg.h 同一设计）.
 // 设计取舍:
 // 1. 消息包类名与载荷结构体同名:二者分处 yomk::msgs::plug_sys 与 yomk::payload::plug_sys,宏生成的构造形参
-//    写全限定载荷类型,与拷贝构造签名不同,故不冲突;运行时消息名 kName 即业务名;
+//    写全限定载荷类型,与拷贝构造签名不同,故不冲突;运行时消息名 kTypeName 即业务名;
 // 2. 数组消息直接以 std::vector 为 DataType,同框架内置 StringArray 风格;
 // 3. PluginInstance 经 shared_ptr 在进程内直接传递,无序列化,仅限同进程请求.
 // clang-format off

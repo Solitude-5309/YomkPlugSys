@@ -41,11 +41,11 @@ private:
     };
 
     // 请求接口:注释给出 入参消息 -> 响应 data 消息
-    yomk::payload::Response load(YomkMsgPtr pkg);              // PluginLoadReq -> String pluginName
-    yomk::payload::Response unload(YomkMsgPtr pkg);            // String pluginName -> ok（有存活实例拒绝）
-    yomk::payload::Response getMeta(YomkMsgPtr pkg);            // String pluginName -> PluginInfo
-    yomk::payload::Response createInstance(YomkMsgPtr pkg);    // CreateReq -> PluginInstance
-    yomk::payload::Response deleteInstance(YomkMsgPtr pkg);    // PluginInstance -> ok
+    yomk::payload::Response load(YomkConstMsgPtr pkg);             // PluginLoadReq -> String pluginName
+    yomk::payload::Response unload(YomkConstMsgPtr pkg);           // String pluginName -> ok（有存活实例拒绝）
+    yomk::payload::Response getMeta(YomkConstMsgPtr pkg);          // String pluginName -> PluginInfo
+    yomk::payload::Response createInstance(YomkConstMsgPtr pkg);   // CreateReq -> PluginInstance
+    yomk::payload::Response deleteInstance(YomkConstMsgPtr pkg);   // PluginInstance -> ok
 
     // 内部辅助（前置条件:调用方已持锁）
     void purgeDead(const std::string& pluginName);

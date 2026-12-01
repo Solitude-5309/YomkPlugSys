@@ -38,16 +38,16 @@ private:
     };
 
     // 请求接口:注释给出 入参消息 -> 响应 data 消息
-    yomk::payload::Response load(YomkMsgPtr pkg);              // PluginLoadReq -> String pluginName
-    yomk::payload::Response tryUnload(YomkMsgPtr pkg);         // String pluginName -> ok（有存活实例失败）
-    yomk::payload::Response forceUnload(YomkMsgPtr pkg);       // String pluginName -> ok（先删全部实例）
-    yomk::payload::Response createInstance(YomkMsgPtr pkg);    // CreateReq -> InstanceInfo
-    yomk::payload::Response destroyInstance(YomkMsgPtr pkg);   // DestroyReq -> ok
-    yomk::payload::Response list(YomkMsgPtr pkg);              // 无 -> PluginInfoList（全量列表）
-    yomk::payload::Response getPlugin(YomkMsgPtr pkg);            // String pluginName -> PluginInfo
-    yomk::payload::Response listInstances(YomkMsgPtr pkg);     // [String pluginName] -> InstanceInfoList
-    yomk::payload::Response getPluginByInstance(YomkMsgPtr pkg);  // String 限定名实例名 -> PluginInfo
-    yomk::payload::Response getInstanceCfg(YomkMsgPtr pkg);      // String 限定名实例名 -> String 实例配置内容
+    yomk::payload::Response load(YomkConstMsgPtr pkg);             // PluginLoadReq -> String pluginName
+    yomk::payload::Response tryUnload(YomkConstMsgPtr pkg);        // String pluginName -> ok（有存活实例失败）
+    yomk::payload::Response forceUnload(YomkConstMsgPtr pkg);      // String pluginName -> ok（先删全部实例）
+    yomk::payload::Response createInstance(YomkConstMsgPtr pkg);   // CreateReq -> InstanceInfo
+    yomk::payload::Response destroyInstance(YomkConstMsgPtr pkg);  // DestroyReq -> ok
+    yomk::payload::Response list(YomkConstMsgPtr pkg);             // 无 -> PluginInfoList（全量列表）
+    yomk::payload::Response getPlugin(YomkConstMsgPtr pkg);        // String pluginName -> PluginInfo
+    yomk::payload::Response listInstances(YomkConstMsgPtr pkg);    // [String pluginName] -> InstanceInfoList
+    yomk::payload::Response getPluginByInstance(YomkConstMsgPtr pkg);  // String 限定名实例名 -> PluginInfo
+    yomk::payload::Response getInstanceCfg(YomkConstMsgPtr pkg);   // String 限定名实例名 -> String 实例配置内容
 
     // 不变量:限定名 = 插件名.实例名;插件名全局唯一且不含 '.',故限定名全局唯一
     static std::string qualifiedName(const std::string& pluginName, const std::string& instanceName);

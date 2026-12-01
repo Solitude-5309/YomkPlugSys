@@ -98,7 +98,7 @@ YomkPlugSys/
 │   └── run_tests.sh / run_static_checks.sh
 ├── cmake/
 │   ├── AbiInfo.cmake             # 编译器预选 + ABI 环境指纹
-│   ├── YomkServerVersionCheck.cmake # YomkServer 版本检测（3.6.18 及以上）
+│   ├── YomkServerVersionCheck.cmake # YomkServer 版本检测（3.9.0 及以上）
 │   └── ProjectConfig.cmake.in    # find_package 导出配置模板
 ├── CMakeLists.txt
 ├── build_ubuntu.sh               # 一键编译脚本（交互式）

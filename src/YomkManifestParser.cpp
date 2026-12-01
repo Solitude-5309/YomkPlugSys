@@ -227,20 +227,18 @@ YomkManifestParser::YomkManifestParser(YomkServer* server) : YomkService(server)
 
 int YomkManifestParser::init()
 {
-    installFunc("/parse", &YomkManifestParser::parse, yomk::msgs::plug_sys::BuildReq::kName, yomk::url::plug_sys::parserParseDesc);
+    installFunc("/parse", &YomkManifestParser::parse, yomk::msgs::plug_sys::BuildReq::kTypeName, yomk::url::plug_sys::parserParseDesc);
     return 0;
 }
 
-yomk::payload::Response YomkManifestParser::parse(YomkMsgPtr pkg)
+yomk::payload::Response YomkManifestParser::parse(YomkConstMsgPtr pkg)
 {
     try
     {
         auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::BuildReq>(pkg);
         if (!req)
         {
-            return {yomk::payload::ResStatus::Failed,
-                    std::string("invalid request msg type: expect ") + yomk::msgs::plug_sys::BuildReq::kName +
-                        ", got " + yomk::msgs::typeOf(pkg)};
+            return {yomk::payload::ResStatus::Failed, req.error()};
         }
         yomk::payload::plug_sys::ManifestParseResult result;
         std::string manifestDir;
