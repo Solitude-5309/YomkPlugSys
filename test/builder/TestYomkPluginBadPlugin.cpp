@@ -112,7 +112,7 @@ static yomk::payload::plug_sys::BuilderInfo builderInfo()
 int main()
 {
     yomk::server().init();
-    check(yomk::server().srv<YomkPlugSysBuilder>().create() == 0, "register YomkPlugSysBuilder");
+    check(yomk::server().srv<yomk::service::plug_sys::YomkPlugSysBuilder>().create() == 0, "register YomkPlugSysBuilder");
 
     namespace fs = std::filesystem;
     std::error_code ec;

@@ -30,7 +30,7 @@ source build_ubuntu.sh
 脚本行为：
 
 - 示例程序默认编译并随扩展安装（到 `<安装路径>/bin`），可直接运行 `ExampleYomkPlugSysBuilder` 验证
-- 测试程序询问是否编译（直接回车默认编译，输入 n 跳过），仅本地构建不安装（产物在 `test/build/` 下）
+- 测试程序询问是否编译（直接回车默认编译，输入 n 跳过），仅本地构建不安装（产物在 `build/test/` 下）
 - 安装后将扩展 lib 注册到系统动态库搜索路径（复用 `/etc/ld.so.conf.d/yomk.conf`，幂等追加）并刷新 ldconfig 缓存，新开任意终端即可找到扩展 so
 - 测试/示例 cmake 带 `-U<NAME>_DIR` 清缓存，强制按本次前缀重新 find_package，避免钉死陈旧安装目录
 
@@ -70,10 +70,10 @@ target_link_libraries(demo PRIVATE YomkPlugSys::YomkPlugSys)
 测试为独立 CMake 工程（`test/`），不随扩展安装：
 
 ```bash
-cmake -S test -B test/build -DCMAKE_PREFIX_PATH="${YOMK_PREFIX_PATH}" -DCMAKE_BUILD_TYPE=Release
-cmake --build test/build -j
+cmake -S test -B build/test -DCMAKE_PREFIX_PATH="${YOMK_PREFIX_PATH}" -DCMAKE_BUILD_TYPE=Release
+cmake --build build/test -j
 
-./test/run_tests.sh              # 一键运行全量（默认 <仓库>/test/build）
+./test/run_tests.sh              # 一键运行全量（默认 <仓库>/build/test）
 ./test/run_tests.sh --bin DIR    # 指定测试可执行目录
 ./test/run_tests.sh --timeout N  # 单测试超时秒数（默认 300）
 ./test/run_tests.sh -h           # 显示用法
@@ -104,7 +104,7 @@ cmake --build test/build -j
 
 - 构建目录可任意（仓库外亦可）；`compile_commands.json` 自动导出到源码根供 clangd 使用。
 - 示例程序与示例插件分离安装：`ExampleYomkPlugSysBuilder` 装入 `<prefix>/bin`，但清单路径编译期固化为源码树 `examples/workflow/manifest.yomk`，插件 so 也留在源码树 `examples/workflow/*/lib/`（不安装）——源码树被移动或删除后，已安装的示例程序无法运行。
-- 构建产物目录（`build/`、`test/build/`、`examples/build/`）与 `test_logs/` 均被 .gitignore 忽略。
+- 构建产物只落仓库根一棵构建树 `build/`（主库 `build/`、测试 `build/test/`、示例 `build/examples/`），与 `test_logs/` 均被 .gitignore 忽略。
 - 交叉编译/换编译器时 ABI 环境指纹（`cmake/AbiInfo.cmake`）会生成 `abi_report.txt`，插件与宿主须同环境编译（见[插件开发指南](YomkPluginInterface.md)）。
 
 ## 常见问题 FAQ

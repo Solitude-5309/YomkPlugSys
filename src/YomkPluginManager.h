@@ -13,6 +13,9 @@ using namespace yomk;
 // 设计取舍: 全部业务数据在此统一管理——插件表（meta 深拷贝,const char* 指向 so 内存储,
 // dlclose 后即悬垂,故必须拷贝）+ 实例表（shared_ptr 唯一所有者）.与 Loader 为独立服务,
 // 只通过 request() 调用其接口.
+// 服务类落 yomk::service::plug_sys（不落 yomk::plug_sys——其为链式入口函数,函数与命名空间不可同名）.
+namespace yomk::service::plug_sys
+{
 class YomkPluginManager : public YomkService
 {
 public:
@@ -61,3 +64,4 @@ private:
     // 实例表:按插件分组的二级 map（内层键为裸实例名,插件内唯一）;Manager 是实例生命周期的唯一所有者
     std::map<std::string, std::map<std::string, InstanceRecord>> m_instances;
 };
+}  // namespace yomk::service::plug_sys

@@ -39,7 +39,7 @@ int main()
     yomk::server().init();
 
     // 注册唯一门面服务（内部自动托管 Parser/Loader/Manager 生命周期）
-    yomk::server().srv<YomkPlugSysBuilder>().create();
+    yomk::server().srv<yomk::service::plug_sys::YomkPlugSysBuilder>().create();
 
     // 按清单构建示例插件系统（清单见 examples/workflow/manifest.yomk）
     auto build = yomk::plug_sys().manifest(PLUGIN_MANIFEST).build();

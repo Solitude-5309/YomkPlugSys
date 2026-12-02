@@ -1,8 +1,8 @@
 #!/bin/bash
 # YomkPlugSys 全量测试运行器
 # 用法:
-#   ./run_tests.sh                默认模式（测试可执行目录 <仓库>/test/build）
-#   ./run_tests.sh --bin DIR      指定测试可执行目录（默认 <仓库>/test/build）
+#   ./run_tests.sh                默认模式（测试可执行目录 <仓库>/build/test）
+#   ./run_tests.sh --bin DIR      指定测试可执行目录（默认 <仓库>/build/test）
 #   ./run_tests.sh --timeout N    单测试超时秒数（默认 300；sanitizer 模式默认 900）
 #   ./run_tests.sh --sanitizer T  sanitizer 档位: address|undefined|thread|off（默认 off）
 #   ./run_tests.sh -h|--help      显示本帮助
@@ -23,7 +23,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-BIN_DIR="${REPO_DIR}/test/build"
+BIN_DIR="${REPO_DIR}/build/test"
 TIMEOUT_SECS=300
 TIMEOUT_EXPLICIT=0
 SANITIZER="off"
@@ -92,7 +92,7 @@ TESTS=(
     TestYomkPluginStress
 )
 
-BUILD_HINT="cmake -S ${REPO_DIR}/test -B ${REPO_DIR}/test/build -DCMAKE_PREFIX_PATH=/opt/yomk;/opt/yomk && cmake --build ${REPO_DIR}/test/build -j"
+BUILD_HINT="cmake -S ${REPO_DIR}/test -B ${REPO_DIR}/build/test -DCMAKE_PREFIX_PATH=/opt/yomk;/opt/yomk && cmake --build ${REPO_DIR}/build/test -j"
 
 precheck_bin() {
     local missing=()
@@ -145,7 +145,7 @@ sanitizer_setup() {
     esac
     SAN_STAGE="/tmp/yomk-ps-san-${SANITIZER}"
     SAN_LIB_BUILD="/tmp/yomk-ps-san-${SANITIZER}-build"
-    SAN_BUILD_DIR="${REPO_DIR}/test/build-san-${SANITIZER}"
+    SAN_BUILD_DIR="${REPO_DIR}/build/test-san-${SANITIZER}"
     local jobs
     jobs="$(nproc 2>/dev/null || echo 2)"
 

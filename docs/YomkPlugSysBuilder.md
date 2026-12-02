@@ -30,7 +30,7 @@ YomkPlugSys 的唯一用户门面服务：按插件系统清单（manifest.yomk�
 | 插件实例 | `yomk::plug_sys().plugin_name(pluginName).list_instances()` | → `Response`（data 为 `InstanceInfoList`，仅该插件下的实例；未知插件 `Failed`） |
 | 实例查插件 | `yomk::plug_sys().instance_name(instanceName).get_info()` | → `Response`（data 为 `PluginInfo`；未知实例 `Failed`） |
 | 实例配置 | `yomk::plug_sys().get_instance_cfg(instanceName)` | → `Response`（data 为 `String` 文件内容；未知实例/不可读 `Failed`） |
-| 版本查询 | `yomk::plug_sys().get_version()` | → `Response`（data 为 `String`：`YomkPlugSys vX.Y.Z (WIP)`） |
+| 版本查询 | `yomk::plug_sys().get_version()` | → `Response`（data 为 `String`：`YomkPlugSys vX.Y.Z`） |
 
 > `instanceName` 一律为限定名 `插件名.实例名`（全局唯一主键）；`pluginName` 为插件 meta 名。
 
@@ -41,7 +41,7 @@ YomkPlugSys 的唯一用户门面服务：按插件系统清单（manifest.yomk�
 using namespace yomk;
 
 yomk::server().init();
-yomk::server().srv<YomkPlugSysBuilder>().create();
+yomk::server().srv<yomk::service::plug_sys::YomkPlugSysBuilder>().create();
 
 // 按清单构建（manifest 绑定清单路径，build 终结；插件系统清单见 PlugSysManifest.md；任一步失败 Failed 并指明清单行号）
 auto build = yomk::plug_sys().manifest("examples/workflow/manifest.yomk").build();
@@ -78,7 +78,7 @@ if (info)
 - `unload` 与 `try_unload` 是两种语义：前者先清空该插件实例表再卸载（不等待实例自然销毁）；后者不动实例、有存活实例即拒绝。两者的最终卸载都经 Loader 判活，外部仍持有实例引用时都会 `Failed`（`instances still alive`），此时 `unload` 已清空实例表、插件仍加载。边界详见[插件生命周期](PluginLifecycle.md)。
 - `BuilderInfo` 反映**最近一次**构建（清单路径/结果/实例条目（限定名、库文件、配置文件）/插件与实例数），空值 = 尚未构建；多次构建只保留最后一次。
 - 门面服务注册后即可请求；未注册时请求返回 `Failed`。
-- 版本值由 CMake 编译期注入（`project(VERSION)` 单一来源），运行时查询返回形如 `YomkPlugSys v1.0.7 (WIP)` 的描述（版本号随工程版本变化）。
+- 版本值由 CMake 编译期注入（`project(VERSION)` 单一来源），运行时查询返回形如 `YomkPlugSys v3.0.0` 的描述（版本号随工程版本变化）。
 
 ## 常见问题 FAQ
 

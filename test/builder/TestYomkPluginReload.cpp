@@ -117,7 +117,7 @@ static std::vector<yomk::payload::plug_sys::PluginInfo> listPlugins()
 int main()
 {
     yomk::server().init();
-    check(yomk::server().srv<YomkPlugSysBuilder>().create() == 0, "register YomkPlugSysBuilder");
+    check(yomk::server().srv<yomk::service::plug_sys::YomkPlugSysBuilder>().create() == 0, "register YomkPlugSysBuilder");
 
     namespace fs = std::filesystem;
     std::error_code ec;
@@ -140,14 +140,14 @@ int main()
     // 同路径重复 load：Manager /load 透传 Loader 按 pluginName 判重
     YomkMsgPtr samePath = yomk::msgs::plug_sys::PluginLoadReq::shared(yomk::payload::plug_sys::PluginLoadReq{fp("libTestPlugin.so")});
     expectNo(
-        yomk::server().url("/YomkPluginManager/load").msg(samePath).request(),
+        yomk::server().url(yomk::url::plug_sys::kMgrLoad).msg(samePath).request(),
         "plugin already loaded: TestPlugin",
         "R1 load same path rejects");
 
     // 不同路径同 meta 的 so 副本：判重与路径无关，同样命中
     YomkMsgPtr copyPath = yomk::msgs::plug_sys::PluginLoadReq::shared(yomk::payload::plug_sys::PluginLoadReq{fp("libTestPluginCopy.so")});
     expectNo(
-        yomk::server().url("/YomkPluginManager/load").msg(copyPath).request(),
+        yomk::server().url(yomk::url::plug_sys::kMgrLoad).msg(copyPath).request(),
         "plugin already loaded: TestPlugin",
         "R1 load copy so with same meta rejects");
 
@@ -162,10 +162,10 @@ int main()
     yomk::payload::plug_sys::DestroyReq dreq;
     dreq.pluginName = "TestPlugin";
     dreq.instanceName = "r-b";
-    check(isOk(yomk::server().url("/YomkPluginManager/destroy_instance").msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request()), "R2 destroy r-b ok");
+    check(isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request()), "R2 destroy r-b ok");
     expectNo(yomk::plug_sys().plugin_name("TestPlugin").try_unload(), "instances still alive", "R2 try_unload rejects after destroy r-b");
     dreq.instanceName = "r-a";
-    check(isOk(yomk::server().url("/YomkPluginManager/destroy_instance").msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request()), "R2 destroy r-a ok");
+    check(isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request()), "R2 destroy r-a ok");
     check(listInstances().empty(), "R2 instances empty after all destroys");
 
     // ---------- R3 空卸与重载循环 ----------
@@ -181,14 +181,14 @@ int main()
     writeManifest("r3.yomk", "#! yomk_plug_sys\n[r3-i1]\nlib = libTestPlugin.so\nconfig = inst.txt\n");
     expectOkSummary(yomk::plug_sys().manifest(fp("r3.yomk")).build(), "plugins:1 instances:1", "R3 rebuild after unload ok");
     expectNo(
-        yomk::server().url("/YomkPluginManager/load").msg(samePath).request(),
+        yomk::server().url(yomk::url::plug_sys::kMgrLoad).msg(samePath).request(),
         "plugin already loaded: TestPlugin",
         "R3 load rejects after reload");
 
     // R4 前置清理：destroy 重载实例（插件保持已加载）
     dreq.instanceName = "r3-i1";
     check(
-        isOk(yomk::server().url("/YomkPluginManager/destroy_instance").msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request()),
         "R3 destroy r3-i1 for R4 prep");
 
     // ---------- R4 多实例强卸 ----------

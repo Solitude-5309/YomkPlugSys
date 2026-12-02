@@ -48,10 +48,10 @@ int main()
 {
     yomk::server().init();
     // 门面服务：Loader/Manager 由 Builder::init 内部注册，用户仅注册本服务
-    check(yomk::server().srv<YomkPlugSysBuilder>().create() == 0, "register YomkPlugSysBuilder");
+    check(yomk::server().srv<yomk::service::plug_sys::YomkPlugSysBuilder>().create() == 0, "register YomkPlugSysBuilder");
 
     // ---------- 版本契约 ----------
-    yomk::payload::Response resp = yomk::server().url("/YomkPlugSysBuilder/get_version").msg(nullptr).request();
+    yomk::payload::Response resp = yomk::server().url(yomk::url::plug_sys::kGetVersion).msg(nullptr).request();
     check(isOk(resp), "/get_version returns Succeeded");
     const std::string ver = respString(resp);
     check(ver.rfind("YomkPlugSys v", 0) == 0, "/get_version prefix 'YomkPlugSys v'");

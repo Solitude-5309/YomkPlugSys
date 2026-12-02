@@ -127,7 +127,7 @@ static yomk::payload::plug_sys::BuilderInfo builderInfo()
 int main()
 {
     yomk::server().init();
-    check(yomk::server().srv<YomkPlugSysBuilder>().create() == 0, "register YomkPlugSysBuilder");
+    check(yomk::server().srv<yomk::service::plug_sys::YomkPlugSysBuilder>().create() == 0, "register YomkPlugSysBuilder");
 
     namespace fs = std::filesystem;
     // 夹具目录每次运行清空重建，保证干净起点
@@ -305,7 +305,7 @@ int main()
     // ---------- I 解析服务直请（/YomkManifestParser/parse 白盒契约） ----------
     writeManifest("m-i1.yomk", "#! yomk_plug_sys\n[p1]\nlib = libTestPlugin.so\nconfig = inst.txt\n");
     auto parseResp = yomk::server()
-                         .url("/YomkManifestParser/parse")
+                         .url(yomk::url::plug_sys::kParse)
                          .msg(yomk::msgs::plug_sys::BuildReq::shared(yomk::payload::plug_sys::BuildReq{fp("m-i1.yomk")}))
                          .request();
     auto parseDump = yomk::msgs::unpack<yomk::msgs::plug_sys::ManifestParseResult>(parseResp.data);
@@ -318,7 +318,7 @@ int main()
 
     writeManifest("m-i2.yomk", "#! yomk_plug_sys\n# c\n[p2]\nfoo = bar\n");
     auto badParseResp = yomk::server()
-                            .url("/YomkManifestParser/parse")
+                            .url(yomk::url::plug_sys::kParse)
                             .msg(yomk::msgs::plug_sys::BuildReq::shared(yomk::payload::plug_sys::BuildReq{fp("m-i2.yomk")}))
                             .request();
     expectNo(badParseResp, "manifest line 4: unknown key 'foo'", "I2 parse service reports line number");

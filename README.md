@@ -32,7 +32,7 @@ int main()
     yomk::server().init();
 
     // 注册唯一门面服务（内部自动托管 Parser/Loader/Manager 生命周期）
-    yomk::server().srv<YomkPlugSysBuilder>().create();
+    yomk::server().srv<yomk::service::plug_sys::YomkPlugSysBuilder>().create();
 
     // 按清单构建插件系统（manifest(path) 绑定清单，build() 终结；清单语法见 docs/PlugSysManifest.md）
     auto build = yomk::plug_sys().manifest("/abs/path/to/manifest.yomk").build();
@@ -75,7 +75,7 @@ YomkPlugSys/
 ├── include/
 │   └── plug_sys/         # 扩展目录名（安装后对外引用统一 <yomk/plug_sys/...>，随 install 分发）
 │       ├── YomkPluginInterface.h     # ABI：插件侧契约（元数据 + 实例接口 + 导出宏）
-│       ├── YomkPlugSysUrl.h          # 模块 URL 常量（yomk::url，plugin 前缀）
+│       ├── YomkPlugSysUrl.h          # 模块 URL 常量（yomk::url::plug_sys，k 前缀）
 │       ├── YomkPlugSysPayload.h      # 模块专属载荷（yomk::payload::plug_sys 数据结构体）
 │       ├── YomkPlugSysMsg.h          # 模块专属消息包（YOMK_DEFINE_MSG_NS 注册,yomk::msgs::plug_sys）
 │       ├── YomkPlugSysBuilder.h      # 编排层服务声明（唯一用户服务）
@@ -108,8 +108,8 @@ YomkPlugSys/
 ## 测试
 
 ```bash
-cmake -S test -B test/build -DCMAKE_PREFIX_PATH="${YOMK_PREFIX_PATH}" -DCMAKE_BUILD_TYPE=Release
-cmake --build test/build -j
+cmake -S test -B build/test -DCMAKE_PREFIX_PATH="${YOMK_PREFIX_PATH}" -DCMAKE_BUILD_TYPE=Release
+cmake --build build/test -j
 ./test/run_tests.sh              # 8 个测试闭环，失败即停，日志落盘 test/test_logs/
 ```
 

@@ -50,7 +50,7 @@ public:
     yomk::payload::Response build() const
     {
         return yomk::server()
-            .url(yomk::url::plug_sys::pluginBuild)
+            .url(yomk::url::plug_sys::kBuild)
             .msg(yomk::msgs::plug_sys::BuildReq::shared(yomk::payload::plug_sys::BuildReq{m_manifestPath}))
             .request();
     }
@@ -82,7 +82,7 @@ public:
     // @zh: return Response，data 为 PluginInfo 包；未知插件返回失败。
     yomk::payload::Response get_info() const
     {
-        return yomk::server().url(yomk::url::plug_sys::pluginGetPlugin).msg(yomk::msgs::String::shared(m_pluginName)).request();
+        return yomk::server().url(yomk::url::plug_sys::kGetPlugin).msg(yomk::msgs::String::shared(m_pluginName)).request();
     }
 
     /**
@@ -94,7 +94,7 @@ public:
     yomk::payload::Response list_instances() const
     {
         return yomk::server()
-            .url(yomk::url::plug_sys::pluginListInstances)
+            .url(yomk::url::plug_sys::kListInstances)
             .msg(yomk::msgs::String::shared(m_pluginName))
             .request();
     }
@@ -111,7 +111,7 @@ public:
     // @zh: note 外部仍持有实例引用时库不会被关闭（判活拒绝）；此时实例表已清空、插件保持加载但无实例。
     yomk::payload::Response unload() const
     {
-        return yomk::server().url(yomk::url::plug_sys::pluginUnload).msg(yomk::msgs::String::shared(m_pluginName)).request();
+        return yomk::server().url(yomk::url::plug_sys::kUnload).msg(yomk::msgs::String::shared(m_pluginName)).request();
     }
 
     /**
@@ -122,7 +122,7 @@ public:
     // @zh: return Response，成功时 data 为 String 包 "ok"；实例存活时返回失败。
     yomk::payload::Response try_unload() const
     {
-        return yomk::server().url(yomk::url::plug_sys::pluginTryUnload).msg(yomk::msgs::String::shared(m_pluginName)).request();
+        return yomk::server().url(yomk::url::plug_sys::kTryUnload).msg(yomk::msgs::String::shared(m_pluginName)).request();
     }
 
 private:
@@ -153,7 +153,7 @@ public:
     yomk::payload::Response get_info() const
     {
         return yomk::server()
-            .url(yomk::url::plug_sys::pluginGetPluginByInstance)
+            .url(yomk::url::plug_sys::kGetPluginByInstance)
             .msg(yomk::msgs::String::shared(m_instanceName))
             .request();
     }
@@ -217,7 +217,7 @@ public:
      */
     // @zh: 内省最近一次构建：清单条目、清单路径、结果、插件数与实例数。
     // @zh: return Response，data 为 BuilderInfo 包。
-    yomk::payload::Response get_info() { return yomk::server().url(yomk::url::plug_sys::pluginGetBuildInfo).request(); }
+    yomk::payload::Response get_info() { return yomk::server().url(yomk::url::plug_sys::kGetBuildInfo).request(); }
 
     /**
      * @brief Introspect all loaded plugins
@@ -225,7 +225,7 @@ public:
      */
     // @zh: 内省全部已加载插件。
     // @zh: return Response，data 为 PluginInfoList 包。
-    yomk::payload::Response list_plugins() { return yomk::server().url(yomk::url::plug_sys::pluginListPlugins).request(); }
+    yomk::payload::Response list_plugins() { return yomk::server().url(yomk::url::plug_sys::kListPlugins).request(); }
 
     /**
      * @brief Introspect all created instances
@@ -233,7 +233,7 @@ public:
      */
     // @zh: 内省全部已创建实例（与 plugin_name(name).list_instances() 单插件实例职责分离）。
     // @zh: return Response，data 为 InstanceInfoList 包。
-    yomk::payload::Response list_instances() { return yomk::server().url(yomk::url::plug_sys::pluginListInstances).request(); }
+    yomk::payload::Response list_instances() { return yomk::server().url(yomk::url::plug_sys::kListInstances).request(); }
 
     /**
      * @brief Read the instance configuration file content passed through when the instance was created
@@ -246,18 +246,18 @@ public:
     yomk::payload::Response get_instance_cfg(std::string_view instanceName)
     {
         return yomk::server()
-            .url(yomk::url::plug_sys::pluginGetInstanceCfg)
+            .url(yomk::url::plug_sys::kGetInstanceCfg)
             .msg(yomk::msgs::String::shared(std::string(instanceName)))
             .request();
     }
 
     /**
      * @brief Query the extension version string
-     * @return Response carrying a String packet "YomkPlugSys vX.Y.Z (WIP)"
+     * @return Response carrying a String packet "YomkPlugSys vX.Y.Z"
      */
     // @zh: 查询扩展版本号。
-    // @zh: return Response，data 为 String 包 "YomkPlugSys vX.Y.Z (WIP)"。
-    yomk::payload::Response get_version() { return yomk::server().url(yomk::url::plug_sys::pluginGetVersion).request(); }
+    // @zh: return Response，data 为 String 包 "YomkPlugSys vX.Y.Z"。
+    yomk::payload::Response get_version() { return yomk::server().url(yomk::url::plug_sys::kGetVersion).request(); }
 };
 }  // namespace yomk::detail::plug_sys
 

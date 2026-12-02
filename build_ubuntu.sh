@@ -5,14 +5,16 @@
 # 示例程序默认随主库编译安装（无需询问）；测试程序询问是否编译（直接回车默认编译，输入 n 跳过）
 # 扩展库与 YomkServer 安装到一起（头文件由 YomkServer::YomkServer 的 INTERFACE include 统一提供）
 # 安装后将扩展 lib 注册到系统动态库搜索路径（复用 yomk.conf）并刷新 ldconfig 缓存，新开任意终端即可找到扩展 so
+# 构建产物只落扩展根下一棵构建树 build/（主库 build/、测试 build/test、示例 build/examples），
+# test/ 与 examples/ 下不生成构建目录
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_NAME="YomkPlugSys"
 BUILD_DIR="${SCRIPT_DIR}/build"
 TEST_DIR="${SCRIPT_DIR}/test"
-TEST_BUILD_DIR="${TEST_DIR}/build"
+TEST_BUILD_DIR="${BUILD_DIR}/test"
 EXAMPLES_DIR="${SCRIPT_DIR}/examples"
-EXAMPLES_BUILD_DIR="${EXAMPLES_DIR}/build"
+EXAMPLES_BUILD_DIR="${BUILD_DIR}/examples"
 _ORIG_DIR="$(pwd)"
 
 # 路径规范化：展开 ~ 、相对路径补全

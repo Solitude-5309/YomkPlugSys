@@ -220,6 +220,8 @@ yomk::payload::Response parseManifestFile(
 }
 }  // namespace
 
+namespace yomk::service::plug_sys
+{
 YomkManifestParser::YomkManifestParser(YomkServer* server) : YomkService(server)
 {
     name("/YomkManifestParser");
@@ -227,7 +229,7 @@ YomkManifestParser::YomkManifestParser(YomkServer* server) : YomkService(server)
 
 int YomkManifestParser::init()
 {
-    installFunc("/parse", &YomkManifestParser::parse, yomk::msgs::plug_sys::BuildReq::kTypeName, yomk::url::plug_sys::parserParseDesc);
+    installFunc("/parse", &YomkManifestParser::parse, yomk::msgs::plug_sys::BuildReq::kTypeName, yomk::url::plug_sys::kParseDesc);
     return 0;
 }
 
@@ -259,3 +261,4 @@ yomk::payload::Response YomkManifestParser::parse(YomkConstMsgPtr pkg)
         return {yomk::payload::ResStatus::Failed, "parse exception"};
     }
 }
+}  // namespace yomk::service::plug_sys

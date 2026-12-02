@@ -123,7 +123,7 @@ static yomk::payload::Response createInst(const std::string& name)
     req.pluginName = "TestPlugin";
     req.instanceName = name;
     req.instanceCfgPath = fp("inst.txt");
-    return yomk::server().url("/YomkPluginManager/create_instance").msg(yomk::msgs::plug_sys::CreateReq::shared(req)).request();
+    return yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(req)).request();
 }
 
 // 白盒：Manager destroy_instance 直调
@@ -132,7 +132,7 @@ static yomk::payload::Response destroyInst(const std::string& name)
     yomk::payload::plug_sys::DestroyReq req;
     req.pluginName = "TestPlugin";
     req.instanceName = name;
-    return yomk::server().url("/YomkPluginManager/destroy_instance").msg(yomk::msgs::plug_sys::DestroyReq::shared(req)).request();
+    return yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(req)).request();
 }
 
 // S4 create 结果文案白名单：ok 或竞争窗口的合法失败文案（Manager 层 + Loader 层）
@@ -163,7 +163,7 @@ static int64_t perSec(int64_t count, int64_t ms)
 int main()
 {
     yomk::server().init();
-    check(yomk::server().srv<YomkPlugSysBuilder>().create() == 0, "register YomkPlugSysBuilder");
+    check(yomk::server().srv<yomk::service::plug_sys::YomkPlugSysBuilder>().create() == 0, "register YomkPlugSysBuilder");
 
     namespace fs = std::filesystem;
     std::error_code ec;

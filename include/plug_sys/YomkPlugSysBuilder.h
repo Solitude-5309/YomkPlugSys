@@ -16,6 +16,7 @@ using namespace yomk;
 // 2. 最近一次构建的实例条目/路径/结果/计数在本层缓存,只服务内省,不参与后续请求决策;
 // 3. init 注册内部服务、deinit 逆序注销:注销必须直调注入的 YomkServer*,
 //    不得经 yomk::server() 域入口（进程退出期域入口快照会二次释放 server）.
+// 4. 服务类落 yomk::service::plug_sys（不落 yomk::plug_sys——其为链式入口函数,函数与命名空间不可同名）.
 
 /**
  * @brief Plugin system orchestration service (/YomkPlugSysBuilder)
@@ -31,6 +32,8 @@ using namespace yomk;
 // @zh: 插件加载与实例创建；本服务不持有插件库与实例。
 // @zh: note 用户只注册本服务；清单解析器、机制层（Loader）与数据层（Manager）
 // @zh:       由 init() 注册，不属于公开 API。
+namespace yomk::service::plug_sys
+{
 class YomkPlugSysBuilder : public YomkService
 {
 public:
@@ -94,3 +97,4 @@ private:
     int m_lastInstances = 0;                  // 最近一次构建创建的实例数
     std::vector<yomk::payload::plug_sys::InstanceInfo> m_lastEntries;   // 成功创建的实例条目
 };
+}  // namespace yomk::service::plug_sys

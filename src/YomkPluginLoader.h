@@ -24,6 +24,9 @@ using YomkPluginDeleteInstanceFunc = void (*)(YomkPluginInterface* instance);
 // 设计取舍: 纯加载机制,不登记插件、不拥有实例、不管命名.仅持有两种机制状态——
 // 句柄表（pluginName -> dlopen 句柄 + 三个导出函数指针,dlclose 的唯一凭据）与
 // 实例存活表（pluginName -> weak_ptr 列表,仅判活不延长生命周期）.
+// 服务类落 yomk::service::plug_sys（不落 yomk::plug_sys——其为链式入口函数,函数与命名空间不可同名）.
+namespace yomk::service::plug_sys
+{
 class YomkPluginLoader : public YomkService
 {
 public:
@@ -55,3 +58,4 @@ private:
     std::map<std::string, LoadedPlugin> m_plugins;                                 // 句柄表
     std::map<std::string, std::vector<std::weak_ptr<YomkPluginInterface>>> m_alive;  // 实例存活表
 };
+}  // namespace yomk::service::plug_sys

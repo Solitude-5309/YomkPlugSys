@@ -118,7 +118,7 @@ static std::vector<yomk::payload::plug_sys::InstanceInfo> listInstances()
 int main()
 {
     yomk::server().init();
-    check(yomk::server().srv<YomkPlugSysBuilder>().create() == 0, "register YomkPlugSysBuilder");
+    check(yomk::server().srv<yomk::service::plug_sys::YomkPlugSysBuilder>().create() == 0, "register YomkPlugSysBuilder");
 
     namespace fs = std::filesystem;
     std::error_code ec;
@@ -139,7 +139,7 @@ int main()
     yomk::payload::plug_sys::PluginLoadReq badPath;
     badPath.path = fp("libBadCreateNull.so");
     check(
-        isOk(yomk::server().url("/YomkPluginManager/load").msg(yomk::msgs::plug_sys::PluginLoadReq::shared(badPath)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrLoad).msg(yomk::msgs::plug_sys::PluginLoadReq::shared(badPath)).request()),
         "whitebox load BadCreateNull (registers with 0 instances)");
 
     // ---------- M1 create/destroy 入参边界 ----------
@@ -148,33 +148,33 @@ int main()
     emptyName.instanceName = "";
     emptyName.instanceCfgPath = fp("inst.txt");
     expectNo(
-        yomk::server().url("/YomkPluginManager/create_instance").msg(yomk::msgs::plug_sys::CreateReq::shared(emptyName)).request(),
+        yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(emptyName)).request(),
         "instance name required",
         "M1 create with empty name rejects");
     yomk::payload::plug_sys::CreateReq emptyLib;
     emptyLib.pluginName = "";
     emptyLib.instanceName = "e-x";
     expectNo(
-        yomk::server().url("/YomkPluginManager/create_instance").msg(yomk::msgs::plug_sys::CreateReq::shared(emptyLib)).request(),
+        yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(emptyLib)).request(),
         "plugin not loaded: ",
         "M1 create with empty pluginName rejects");
     yomk::payload::plug_sys::CreateReq unknownLib;
     unknownLib.pluginName = "NoSuch";
     unknownLib.instanceName = "e-x";
     expectNo(
-        yomk::server().url("/YomkPluginManager/create_instance").msg(yomk::msgs::plug_sys::CreateReq::shared(unknownLib)).request(),
+        yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(unknownLib)).request(),
         "plugin not loaded: NoSuch",
         "M1 create with unknown pluginName rejects");
     yomk::payload::plug_sys::DestroyReq emptyDestroy;
     emptyDestroy.pluginName = "";
     emptyDestroy.instanceName = "";
     expectNo(
-        yomk::server().url("/YomkPluginManager/destroy_instance").msg(yomk::msgs::plug_sys::DestroyReq::shared(emptyDestroy)).request(),
+        yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(emptyDestroy)).request(),
         "instance not found: /",
         "M1 destroy with empty req rejects");
 
     // ---------- M2 列表与单查分离 ----------
-    yomk::payload::Response resp = yomk::server().url("/YomkPluginManager/list").request();
+    yomk::payload::Response resp = yomk::server().url(yomk::url::plug_sys::kMgrList).request();
     bool listOk = false;
     if (isOk(resp))
     {
@@ -183,7 +183,7 @@ int main()
     }
     check(listOk, "M2 list returns all loaded plugins");
 
-    resp = yomk::server().url("/YomkPluginManager/get_plugin").msg(yomk::msgs::String::shared("TestPlugin")).request();
+    resp = yomk::server().url(yomk::url::plug_sys::kMgrGetPlugin).msg(yomk::msgs::String::shared("TestPlugin")).request();
     bool hitOne = false;
     if (isOk(resp))
     {
@@ -192,11 +192,11 @@ int main()
     }
     check(hitOne, "M2 plugin query returns single plugin meta");
     expectNo(
-        yomk::server().url("/YomkPluginManager/get_plugin").msg(yomk::msgs::String::shared("Nope")).request(),
+        yomk::server().url(yomk::url::plug_sys::kMgrGetPlugin).msg(yomk::msgs::String::shared("Nope")).request(),
         "plugin not loaded: Nope",
         "M2 plugin query miss rejects");
 
-    resp = yomk::server().url("/YomkPluginManager/list_instances").msg(yomk::msgs::String::shared("TestPlugin")).request();
+    resp = yomk::server().url(yomk::url::plug_sys::kMgrListInstances).msg(yomk::msgs::String::shared("TestPlugin")).request();
     bool hitTwo = false;
     if (isOk(resp))
     {
@@ -205,10 +205,10 @@ int main()
     }
     check(hitTwo, "M2 list_instances filter hit returns 2 instances");
     expectNo(
-        yomk::server().url("/YomkPluginManager/list_instances").msg(yomk::msgs::String::shared("NoSuch")).request(),
+        yomk::server().url(yomk::url::plug_sys::kMgrListInstances).msg(yomk::msgs::String::shared("NoSuch")).request(),
         "plugin not loaded: NoSuch",
         "M2 list_instances unknown plugin rejects");
-    resp = yomk::server().url("/YomkPluginManager/list_instances").msg(yomk::msgs::String::shared("BadCreateNull")).request();
+    resp = yomk::server().url(yomk::url::plug_sys::kMgrListInstances).msg(yomk::msgs::String::shared("BadCreateNull")).request();
     bool zeroOk = false;
     if (isOk(resp))
     {
@@ -217,7 +217,7 @@ int main()
     }
     check(zeroOk, "M2 list_instances registered-but-zero returns ok empty");
 
-    resp = yomk::server().url("/YomkPlugSysBuilder/get_plugin").msg(yomk::msgs::String::shared("TestPlugin")).request();
+    resp = yomk::server().url(yomk::url::plug_sys::kGetPlugin).msg(yomk::msgs::String::shared("TestPlugin")).request();
     check(isOk(resp), "M2 builder proxy /plugin hit");
 
     // ---------- M2.5 链式门面：plugin_name(name).list_instances() 与直调 filter 等价 ----------
@@ -258,7 +258,7 @@ int main()
     mfileReq.instanceName = "e-mfile";
     mfileReq.instanceCfgPath = fp("mfile.txt");
     check(
-        isOk(yomk::server().url("/YomkPluginManager/create_instance").msg(yomk::msgs::plug_sys::CreateReq::shared(mfileReq)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(mfileReq)).request()),
         "M2 create e-mfile for config introspection");
     resp = yomk::plug_sys().get_instance_cfg("TestPlugin.e-mfile");
     check(isOk(resp) && respString(resp) == "line-one\nline-two", "M2 get_instance_cfg(instanceName) returns config content");
@@ -266,7 +266,7 @@ int main()
     nofileReq.pluginName = "TestPlugin";
     nofileReq.instanceName = "e-nofile";
     check(
-        isOk(yomk::server().url("/YomkPluginManager/create_instance").msg(yomk::msgs::plug_sys::CreateReq::shared(nofileReq)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(nofileReq)).request()),
         "M2 create e-nofile with empty instanceCfgPath");
     expectNo(
         yomk::plug_sys().get_instance_cfg("TestPlugin.e-nofile"),
@@ -280,15 +280,15 @@ int main()
     dr.pluginName = "TestPlugin";
     dr.instanceName = "e-mfile";
     check(
-        isOk(yomk::server().url("/YomkPluginManager/destroy_instance").msg(yomk::msgs::plug_sys::DestroyReq::shared(dr)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dr)).request()),
         "M2 cleanup e-mfile");
     dr.instanceName = "e-nofile";
     check(
-        isOk(yomk::server().url("/YomkPluginManager/destroy_instance").msg(yomk::msgs::plug_sys::DestroyReq::shared(dr)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dr)).request()),
         "M2 cleanup e-nofile");
 
     // ---------- M3 内省格式与列表 ----------
-    resp = yomk::server().url("/YomkPluginLoader/get_meta").msg(yomk::msgs::String::shared("TestPlugin")).request();
+    resp = yomk::server().url(yomk::url::plug_sys::kLoaderGetMeta).msg(yomk::msgs::String::shared("TestPlugin")).request();
     bool metaOk = false;
     if (isOk(resp))
     {
@@ -320,7 +320,7 @@ int main()
     longNameReq.instanceName = longName;
     longNameReq.instanceCfgPath = fp("inst.txt");
     check(
-        isOk(yomk::server().url("/YomkPluginManager/create_instance").msg(yomk::msgs::plug_sys::CreateReq::shared(longNameReq)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(longNameReq)).request()),
         "M5 create with 4096-char name ok");
     bool longVisible = false;
     for (const auto& i : listInstances())
@@ -335,7 +335,7 @@ int main()
     dn.pluginName = "TestPlugin";
     dn.instanceName = longName;
     check(
-        isOk(yomk::server().url("/YomkPluginManager/destroy_instance").msg(yomk::msgs::plug_sys::DestroyReq::shared(dn)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dn)).request()),
         "M5 destroy 4096-char name ok");
 
     const std::string longFile = fp(std::string(8000, 'f') + ".txt");
@@ -344,41 +344,41 @@ int main()
     longFileReq.instanceName = "e-longfile";
     longFileReq.instanceCfgPath = longFile;
     check(
-        isOk(yomk::server().url("/YomkPluginManager/create_instance").msg(yomk::msgs::plug_sys::CreateReq::shared(longFileReq)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(longFileReq)).request()),
         "M5 create with ~8KB instance cfg path ok");
     yomk::payload::plug_sys::DestroyReq df;
     df.pluginName = "TestPlugin";
     df.instanceName = "e-longfile";
     check(
-        isOk(yomk::server().url("/YomkPluginManager/destroy_instance").msg(yomk::msgs::plug_sys::DestroyReq::shared(df)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(df)).request()),
         "M5 destroy long-file-path instance ok");
 
     // ---------- M5.5 错误类型消息请求（闭环10 回归）：解包校验失败返回 Failed 而非崩溃 ----------
-    check(isNo(yomk::server().url("/YomkPluginLoader/load").msg(yomk::msgs::String::shared("wrong-type-probe")).request()),
+    check(isNo(yomk::server().url(yomk::url::plug_sys::kLoaderLoad).msg(yomk::msgs::String::shared("wrong-type-probe")).request()),
           "wrong-type msg to /YomkPluginLoader/load returns Failed (no crash)");
-    check(isNo(yomk::server().url("/YomkPluginManager/create_instance").msg(yomk::msgs::String::shared("wrong-type-probe")).request()),
+    check(isNo(yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::String::shared("wrong-type-probe")).request()),
           "wrong-type msg to /YomkPluginManager/create_instance returns Failed (no crash)");
-    check(isNo(yomk::server().url("/YomkPlugSysBuilder/build").msg(yomk::msgs::String::shared("wrong-type-probe")).request()),
+    check(isNo(yomk::server().url(yomk::url::plug_sys::kBuild).msg(yomk::msgs::String::shared("wrong-type-probe")).request()),
           "wrong-type msg to /YomkPlugSysBuilder/build returns Failed (no crash)");
 
     // ---------- M6 跨插件同名实例（限定名 = 插件名.实例名，全局唯一） ----------
     yomk::payload::plug_sys::PluginLoadReq secondPath;
     secondPath.path = fp("libSecondPlugin.so");
-    check(isOk(yomk::server().url("/YomkPluginManager/load").msg(yomk::msgs::plug_sys::PluginLoadReq::shared(secondPath)).request()), "M6 load SecondPlugin");
+    check(isOk(yomk::server().url(yomk::url::plug_sys::kMgrLoad).msg(yomk::msgs::plug_sys::PluginLoadReq::shared(secondPath)).request()), "M6 load SecondPlugin");
 
     yomk::payload::plug_sys::CreateReq crossA;
     crossA.pluginName = "TestPlugin";
     crossA.instanceName = "shared-i";
     crossA.instanceCfgPath = fp("inst.txt");
     check(
-        isOk(yomk::server().url("/YomkPluginManager/create_instance").msg(yomk::msgs::plug_sys::CreateReq::shared(crossA)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(crossA)).request()),
         "M6 create shared-i in TestPlugin");
     yomk::payload::plug_sys::CreateReq crossB;
     crossB.pluginName = "SecondPlugin";
     crossB.instanceName = "shared-i";
     crossB.instanceCfgPath = fp("inst.txt");
     check(
-        isOk(yomk::server().url("/YomkPluginManager/create_instance").msg(yomk::msgs::plug_sys::CreateReq::shared(crossB)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(crossB)).request()),
         "M6 create same bare name in SecondPlugin (cross-plugin dup allowed)");
 
     resp = yomk::plug_sys().instance_name("TestPlugin.shared-i").get_info();
@@ -412,13 +412,13 @@ int main()
     dcrossA.pluginName = "TestPlugin";
     dcrossA.instanceName = "shared-i";
     check(
-        isOk(yomk::server().url("/YomkPluginManager/destroy_instance").msg(yomk::msgs::plug_sys::DestroyReq::shared(dcrossA)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dcrossA)).request()),
         "M6 destroy TestPlugin/shared-i");
     yomk::payload::plug_sys::DestroyReq dcrossB;
     dcrossB.pluginName = "SecondPlugin";
     dcrossB.instanceName = "shared-i";
     check(
-        isOk(yomk::server().url("/YomkPluginManager/destroy_instance").msg(yomk::msgs::plug_sys::DestroyReq::shared(dcrossB)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dcrossB)).request()),
         "M6 destroy SecondPlugin/shared-i");
     check(isOk(yomk::plug_sys().plugin_name("SecondPlugin").unload()), "M6 cleanup: force_unload SecondPlugin");
 

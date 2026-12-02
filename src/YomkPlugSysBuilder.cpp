@@ -11,6 +11,8 @@
 #include "YomkPluginManager.h"
 #include "plug_sys/YomkPlugSysUrl.h"
 
+namespace yomk::service::plug_sys
+{
 YomkPlugSysBuilder::YomkPlugSysBuilder(YomkServer* server) : YomkService(server), m_server(server)
 {
     name("/YomkPlugSysBuilder");
@@ -35,16 +37,16 @@ int YomkPlugSysBuilder::init()
         return -1;
     }
 
-    installFunc("/build", &YomkPlugSysBuilder::build, yomk::msgs::plug_sys::BuildReq::kTypeName, yomk::url::plug_sys::pluginBuildDesc);
-    installFunc("/get_version", &YomkPlugSysBuilder::getVersion, "", yomk::url::plug_sys::pluginGetVersionDesc);
-    installFunc("/get_build_info", &YomkPlugSysBuilder::getBuildInfo, "", yomk::url::plug_sys::pluginGetBuildInfoDesc);
-    installFunc("/list_plugins", &YomkPlugSysBuilder::listPlugins, "", yomk::url::plug_sys::pluginListPluginsDesc);
-    installFunc("/get_plugin", &YomkPlugSysBuilder::getPlugin, yomk::msgs::String::kTypeName, yomk::url::plug_sys::pluginGetPluginDesc);
-    installFunc("/list_instances", &YomkPlugSysBuilder::listInstances, yomk::msgs::String::kTypeName, yomk::url::plug_sys::pluginListInstancesDesc);
-    installFunc("/get_plugin_by_instance", &YomkPlugSysBuilder::getPluginByInstance, yomk::msgs::String::kTypeName, yomk::url::plug_sys::pluginGetPluginByInstanceDesc);
-    installFunc("/get_instance_cfg", &YomkPlugSysBuilder::getInstanceCfg, yomk::msgs::String::kTypeName, yomk::url::plug_sys::pluginGetInstanceCfgDesc);
-    installFunc("/unload", &YomkPlugSysBuilder::unload, yomk::msgs::String::kTypeName, yomk::url::plug_sys::pluginUnloadDesc);
-    installFunc("/try_unload", &YomkPlugSysBuilder::tryUnload, yomk::msgs::String::kTypeName, yomk::url::plug_sys::pluginTryUnloadDesc);
+    installFunc("/build", &YomkPlugSysBuilder::build, yomk::msgs::plug_sys::BuildReq::kTypeName, yomk::url::plug_sys::kBuildDesc);
+    installFunc("/get_version", &YomkPlugSysBuilder::getVersion, "", yomk::url::plug_sys::kGetVersionDesc);
+    installFunc("/get_build_info", &YomkPlugSysBuilder::getBuildInfo, "", yomk::url::plug_sys::kGetBuildInfoDesc);
+    installFunc("/list_plugins", &YomkPlugSysBuilder::listPlugins, "", yomk::url::plug_sys::kListPluginsDesc);
+    installFunc("/get_plugin", &YomkPlugSysBuilder::getPlugin, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kGetPluginDesc);
+    installFunc("/list_instances", &YomkPlugSysBuilder::listInstances, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kListInstancesDesc);
+    installFunc("/get_plugin_by_instance", &YomkPlugSysBuilder::getPluginByInstance, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kGetPluginByInstanceDesc);
+    installFunc("/get_instance_cfg", &YomkPlugSysBuilder::getInstanceCfg, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kGetInstanceCfgDesc);
+    installFunc("/unload", &YomkPlugSysBuilder::unload, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kUnloadDesc);
+    installFunc("/try_unload", &YomkPlugSysBuilder::tryUnload, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kTryUnloadDesc);
     return 0;
 }
 
@@ -74,7 +76,7 @@ yomk::payload::Response YomkPlugSysBuilder::build(YomkConstMsgPtr pkg)
 
         // 清单解析委派给内部服务：本层只消费结构化结果（目录 + 实例块表）
         yomk::payload::Response resp = request(
-            yomk::url::plug_sys::parserParse,
+            yomk::url::plug_sys::kParse,
             yomk::msgs::plug_sys::BuildReq::shared(yomk::payload::plug_sys::BuildReq{req->d.manifestPath}));
         if (resp.status != yomk::payload::ResStatus::Succeeded)
         {
@@ -93,7 +95,7 @@ yomk::payload::Response YomkPlugSysBuilder::build(YomkConstMsgPtr pkg)
         namespace fs = std::filesystem;
         // 预查插件表：同一 so 已加载时幂等跳过
         std::map<std::string, std::string> pathToPlugin;
-        resp = request(yomk::url::plug_sys::mgrList, nullptr);
+        resp = request(yomk::url::plug_sys::kMgrList, nullptr);
         if (resp.status == yomk::payload::ResStatus::Succeeded)
         {
             auto arr = yomk::msgs::unpack<yomk::msgs::plug_sys::PluginInfoList>(resp.data);
@@ -144,7 +146,7 @@ yomk::payload::Response YomkPlugSysBuilder::build(YomkConstMsgPtr pkg)
             {
                 yomk::payload::plug_sys::PluginLoadReq path;
                 path.path = soPath;
-                resp = request(yomk::url::plug_sys::mgrLoad, yomk::msgs::plug_sys::PluginLoadReq::shared(path));
+                resp = request(yomk::url::plug_sys::kMgrLoad, yomk::msgs::plug_sys::PluginLoadReq::shared(path));
                 if (resp.status != yomk::payload::ResStatus::Succeeded)
                 {
                     std::string msg = lineTag + ": load failed: " + resp.msg;
@@ -168,7 +170,7 @@ yomk::payload::Response YomkPlugSysBuilder::build(YomkConstMsgPtr pkg)
             createReq.pluginName = pluginName;
             createReq.instanceName = entry.instanceName;
             createReq.instanceCfgPath = instancePath;
-            resp = request(yomk::url::plug_sys::mgrCreateInstance, yomk::msgs::plug_sys::CreateReq::shared(createReq));
+            resp = request(yomk::url::plug_sys::kMgrCreateInstance, yomk::msgs::plug_sys::CreateReq::shared(createReq));
             if (resp.status != yomk::payload::ResStatus::Succeeded)
             {
                 std::string msg = lineTag + ": create failed: " + resp.msg;
@@ -212,7 +214,7 @@ yomk::payload::Response YomkPlugSysBuilder::getVersion(YomkConstMsgPtr pkg)
 {
     try
     {
-        std::string version = "YomkPlugSys v" EXTENSION_VERSION " (WIP)";
+        std::string version = "YomkPlugSys v" EXTENSION_VERSION;
         return {yomk::payload::ResStatus::Succeeded, "ok", yomk::msgs::String::shared(version)};
     }
     catch (const std::exception& e)
@@ -253,7 +255,7 @@ yomk::payload::Response YomkPlugSysBuilder::listPlugins(YomkConstMsgPtr pkg)
 {
     try
     {
-        return request(yomk::url::plug_sys::mgrList, nullptr);
+        return request(yomk::url::plug_sys::kMgrList, nullptr);
     }
     catch (const std::exception& e)
     {
@@ -270,7 +272,7 @@ yomk::payload::Response YomkPlugSysBuilder::getPlugin(YomkConstMsgPtr pkg)
 {
     try
     {
-        return request(yomk::url::plug_sys::mgrGetPlugin, pkg);
+        return request(yomk::url::plug_sys::kMgrGetPlugin, pkg);
     }
     catch (const std::exception& e)
     {
@@ -286,7 +288,7 @@ yomk::payload::Response YomkPlugSysBuilder::listInstances(YomkConstMsgPtr pkg)
 {
     try
     {
-        return request(yomk::url::plug_sys::mgrListInstances, pkg);
+        return request(yomk::url::plug_sys::kMgrListInstances, pkg);
     }
     catch (const std::exception& e)
     {
@@ -302,7 +304,7 @@ yomk::payload::Response YomkPlugSysBuilder::getPluginByInstance(YomkConstMsgPtr 
 {
     try
     {
-        return request(yomk::url::plug_sys::mgrGetPluginByInstance, pkg);
+        return request(yomk::url::plug_sys::kMgrGetPluginByInstance, pkg);
     }
     catch (const std::exception& e)
     {
@@ -318,7 +320,7 @@ yomk::payload::Response YomkPlugSysBuilder::getInstanceCfg(YomkConstMsgPtr pkg)
 {
     try
     {
-        return request(yomk::url::plug_sys::mgrGetInstanceCfg, pkg);
+        return request(yomk::url::plug_sys::kMgrGetInstanceCfg, pkg);
     }
     catch (const std::exception& e)
     {
@@ -334,7 +336,7 @@ yomk::payload::Response YomkPlugSysBuilder::unload(YomkConstMsgPtr pkg)
 {
     try
     {
-        return request(yomk::url::plug_sys::mgrForceUnload, pkg);
+        return request(yomk::url::plug_sys::kMgrForceUnload, pkg);
     }
     catch (const std::exception& e)
     {
@@ -350,7 +352,7 @@ yomk::payload::Response YomkPlugSysBuilder::tryUnload(YomkConstMsgPtr pkg)
 {
     try
     {
-        return request(yomk::url::plug_sys::mgrTryUnload, pkg);
+        return request(yomk::url::plug_sys::kMgrTryUnload, pkg);
     }
     catch (const std::exception& e)
     {
@@ -376,3 +378,4 @@ void YomkPlugSysBuilder::recordBuild(
     m_lastInstances = static_cast<int>(instances);
     m_lastEntries = builtEntries;
 }
+}  // namespace yomk::service::plug_sys

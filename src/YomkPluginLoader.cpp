@@ -8,6 +8,8 @@
 
 #include <algorithm>
 
+namespace yomk::service::plug_sys
+{
 YomkPluginLoader::YomkPluginLoader(YomkServer* server) : YomkService(server)
 {
     name("/YomkPluginLoader");
@@ -15,11 +17,11 @@ YomkPluginLoader::YomkPluginLoader(YomkServer* server) : YomkService(server)
 
 int YomkPluginLoader::init()
 {
-    installFunc("/load", &YomkPluginLoader::load, yomk::msgs::plug_sys::PluginLoadReq::kTypeName, yomk::url::plug_sys::loaderLoadDesc);
-    installFunc("/unload", &YomkPluginLoader::unload, yomk::msgs::String::kTypeName, yomk::url::plug_sys::loaderUnloadDesc);
-    installFunc("/get_meta", &YomkPluginLoader::getMeta, yomk::msgs::String::kTypeName, yomk::url::plug_sys::loaderGetMetaDesc);
-    installFunc("/create", &YomkPluginLoader::createInstance, yomk::msgs::plug_sys::CreateReq::kTypeName, yomk::url::plug_sys::loaderCreateDesc);
-    installFunc("/delete", &YomkPluginLoader::deleteInstance, yomk::msgs::plug_sys::PluginInstance::kTypeName, yomk::url::plug_sys::loaderDeleteDesc);
+    installFunc("/load", &YomkPluginLoader::load, yomk::msgs::plug_sys::PluginLoadReq::kTypeName, yomk::url::plug_sys::kLoaderLoadDesc);
+    installFunc("/unload", &YomkPluginLoader::unload, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kLoaderUnloadDesc);
+    installFunc("/get_meta", &YomkPluginLoader::getMeta, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kLoaderGetMetaDesc);
+    installFunc("/create", &YomkPluginLoader::createInstance, yomk::msgs::plug_sys::CreateReq::kTypeName, yomk::url::plug_sys::kLoaderCreateDesc);
+    installFunc("/delete", &YomkPluginLoader::deleteInstance, yomk::msgs::plug_sys::PluginInstance::kTypeName, yomk::url::plug_sys::kLoaderDeleteDesc);
     return 0;
 }
 
@@ -262,3 +264,4 @@ int YomkPluginLoader::aliveCount(const std::string& pluginName)
     auto it = m_alive.find(pluginName);
     return it == m_alive.end() ? 0 : static_cast<int>(it->second.size());
 }
+}  // namespace yomk::service::plug_sys
