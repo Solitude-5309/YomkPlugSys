@@ -62,7 +62,7 @@ int main()
     }
 
     // 2. 构建插件系统并查看构建信息
-    // 接口：yomk::plug_sys().manifest(manifestPath).build() + yomk::plug_sys().get_info()
+    // 接口：yomk::plug_sys().manifest(manifestPath).build() + yomk::plug_sys().get_build_info()
     // 输入：清单文件路径。首行 #! yomk_plug_sys，之后按实例块书写：
     //       [实例名]
     //       lib = 动态库相对路径
@@ -92,13 +92,13 @@ int main()
     std::cout << "  plugins:" << builder->d.plugins << std::endl;
     std::cout << "  instances:" << builder->d.instances << std::endl;
 
-    // 内省接口 get_info()：返回同一份最近构建快照（无需重复请求即可从 build 响应取得）
-    resp = yomk::plug_sys().get_info();
+    // 内省接口 get_build_info()：返回同一份最近构建快照（无需重复请求即可从 build 响应取得）
+    resp = yomk::plug_sys().get_build_info();
     if (!isOk(resp))
     {
         fail("查询构建信息", resp.msg);
     }
-    std::cout << "  get_info(): 与 build 返回同源快照" << std::endl;
+    std::cout << "  get_build_info(): 与 build 返回同源快照" << std::endl;
 
     // 3. 查询插件列表
     // 接口：yomk::plug_sys().list_plugins()

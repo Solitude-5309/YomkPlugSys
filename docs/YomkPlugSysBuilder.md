@@ -23,7 +23,7 @@ YomkPlugSys 的唯一用户门面服务：按插件系统清单（manifest.yomk�
 | 清单构建 | `yomk::plug_sys().manifest(manifestPath).build()` | → `Response`（data 为 `BuilderInfo`：清单条目/路径/结果/插件数/实例数） |
 | 强制卸载 | `yomk::plug_sys().plugin_name(pluginName).unload()` | → `Response`（先清空该插件实例表再卸载；外部引用未释放时 `Failed`） |
 | 尝试卸载 | `yomk::plug_sys().plugin_name(pluginName).try_unload()` | → `Response`（有存活实例 `Failed`，插件保持加载） |
-| 最近构建 | `yomk::plug_sys().get_info()` | → `Response`（data 为 `BuilderInfo`） |
+| 最近构建 | `yomk::plug_sys().get_build_info()` | → `Response`（data 为 `BuilderInfo`） |
 | 插件列表 | `yomk::plug_sys().list_plugins()` | → `Response`（data 为 `PluginInfoList`） |
 | 插件信息 | `yomk::plug_sys().plugin_name(pluginName).get_info()` | → `Response`（data 为 `PluginInfo` 单条插件信息；未知插件 `Failed`） |
 | 实例列表 | `yomk::plug_sys().list_instances()` | → `Response`（data 为 `InstanceInfoList` 全量实例明细） |

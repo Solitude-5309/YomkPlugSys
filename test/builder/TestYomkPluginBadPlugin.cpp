@@ -97,7 +97,7 @@ static std::vector<yomk::payload::plug_sys::PluginInfo> listPlugins()
 // 最近构建信息（对账 recordBuild 侧效）
 static yomk::payload::plug_sys::BuilderInfo builderInfo()
 {
-    yomk::payload::Response resp = yomk::plug_sys().get_info();
+    yomk::payload::Response resp = yomk::plug_sys().get_build_info();
     if (resp.status == yomk::payload::ResStatus::Succeeded)
     {
         auto info = yomk::msgs::unpack<yomk::msgs::plug_sys::BuilderInfo>(resp.data);

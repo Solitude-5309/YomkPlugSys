@@ -73,14 +73,14 @@ int main()
     }
 
     // ---------- 空态内省契约 ----------
-    resp = yomk::plug_sys().get_info();
-    check(isOk(resp), "get_info() returns Succeeded");
+    resp = yomk::plug_sys().get_build_info();
+    check(isOk(resp), "get_build_info() returns Succeeded");
     auto info = yomk::msgs::unpack<yomk::msgs::plug_sys::BuilderInfo>(resp.data);
-    check(static_cast<bool>(info), "get_info() unpacks BuilderInfo");
+    check(static_cast<bool>(info), "get_build_info() unpacks BuilderInfo");
     check(
         info && info->d.path.empty() && info->d.result.empty() && info->d.plugins == 0 && info->d.instances == 0 &&
             info->d.entries.empty(),
-        "get_info() empty-state defaults (empty path/result, zero counts, no manifest lines)");
+        "get_build_info() empty-state defaults (empty path/result, zero counts, no manifest lines)");
 
     resp = yomk::plug_sys().instance_name("no-inst").get_info();
     check(
