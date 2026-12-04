@@ -184,34 +184,34 @@ int main()
     check(listInstances().size() == 2, "S2 two instances alive after dup-build failure");
 
     // ---------- S3 create 重名与 destroy 重建（白盒 URL） ----------
-    yomk::payload::plug_sys::CreateReq dupReq;
+    yomk::payload::plug_sys::CreateInstanceReq dupReq;
     dupReq.pluginName = "TestPlugin";
     dupReq.instanceName = "s2-i1";
     dupReq.instanceCfgPath = fp("inst.txt");
     expectNo(
-        yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(dupReq)).request(),
+        yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateInstanceReq::shared(dupReq)).request(),
         "duplicate instance name: s2-i1",
         "S3 direct create duplicate rejects");
 
-    yomk::payload::plug_sys::DestroyReq dreq;
+    yomk::payload::plug_sys::DestroyInstanceReq dreq;
     dreq.pluginName = "TestPlugin";
     dreq.instanceName = "s2-i1";
     check(
-        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request()), "S3 destroy s2-i1 ok");
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyInstanceReq::shared(dreq)).request()), "S3 destroy s2-i1 ok");
     dreq.instanceName = "s1-i1";
     check(
-        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request()), "S3 destroy s1-i1 ok");
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyInstanceReq::shared(dreq)).request()), "S3 destroy s1-i1 ok");
     check(listInstances().empty(), "S3 instances empty after destroys");
     expectNo(
-        yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request(),
+        yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyInstanceReq::shared(dreq)).request(),
         "instance not found: TestPlugin/s1-i1",
         "S3 destroy nonexistent rejects");
-    yomk::payload::plug_sys::CreateReq reReq;
+    yomk::payload::plug_sys::CreateInstanceReq reReq;
     reReq.pluginName = "TestPlugin";
     reReq.instanceName = "s1-i1";
     reReq.instanceCfgPath = fp("inst.txt");
     check(
-        isOk(yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(reReq)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateInstanceReq::shared(reReq)).request()),
         "S3 recreate after destroy ok");
     check(listInstances().size() == 1, "S3 instance back after recreate");
 
@@ -222,7 +222,7 @@ int main()
         "S4 try_unload rejected while instance alive");
     dreq.instanceName = "s1-i1";
     check(
-        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyInstanceReq::shared(dreq)).request()),
         "S4 destroy for unload");
     check(isOk(yomk::plug_sys().plugin_name("TestPlugin").try_unload()), "S4 try_unload ok after destroy");
     check(listPlugins().empty(), "S4 plugins empty after try_unload");

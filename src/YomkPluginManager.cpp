@@ -19,8 +19,8 @@ int YomkPluginManager::init()
     installFunc("/load", &YomkPluginManager::load, yomk::msgs::plug_sys::PluginLoadReq::kTypeName, yomk::url::plug_sys::kMgrLoadDesc);
     installFunc("/try_unload", &YomkPluginManager::tryUnload, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kMgrTryUnloadDesc);
     installFunc("/force_unload", &YomkPluginManager::forceUnload, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kMgrForceUnloadDesc);
-    installFunc("/create_instance", &YomkPluginManager::createInstance, yomk::msgs::plug_sys::CreateReq::kTypeName, yomk::url::plug_sys::kMgrCreateInstanceDesc);
-    installFunc("/destroy_instance", &YomkPluginManager::destroyInstance, yomk::msgs::plug_sys::DestroyReq::kTypeName, yomk::url::plug_sys::kMgrDestroyInstanceDesc);
+    installFunc("/create_instance", &YomkPluginManager::createInstance, yomk::msgs::plug_sys::CreateInstanceReq::kTypeName, yomk::url::plug_sys::kMgrCreateInstanceDesc);
+    installFunc("/destroy_instance", &YomkPluginManager::destroyInstance, yomk::msgs::plug_sys::DestroyInstanceReq::kTypeName, yomk::url::plug_sys::kMgrDestroyInstanceDesc);
     installFunc("/list", &YomkPluginManager::list, "", yomk::url::plug_sys::kMgrListDesc);
     installFunc("/get_plugin", &YomkPluginManager::getPlugin, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kMgrGetPluginDesc);
     installFunc("/list_instances", &YomkPluginManager::listInstances, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kMgrListInstancesDesc);
@@ -190,7 +190,7 @@ yomk::payload::Response YomkPluginManager::createInstance(YomkConstMsgPtr pkg)
 {
     try
     {
-        auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::CreateReq>(pkg);
+        auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::CreateInstanceReq>(pkg);
         if (!req)
         {
             return {yomk::payload::ResStatus::Failed, req.error()};
@@ -213,9 +213,9 @@ yomk::payload::Response YomkPluginManager::createInstance(YomkConstMsgPtr pkg)
         }
 
         // 传限定名（插件名.实例名，全局唯一），插件以此作为实例身份
-        yomk::payload::plug_sys::CreateReq loaderReq = req->d;
+        yomk::payload::plug_sys::CreateInstanceReq loaderReq = req->d;
         loaderReq.instanceName = qualifiedName(req->d.pluginName, req->d.instanceName);
-        yomk::payload::Response resp = request(yomk::url::plug_sys::kLoaderCreate, yomk::msgs::plug_sys::CreateReq::shared(loaderReq));
+        yomk::payload::Response resp = request(yomk::url::plug_sys::kLoaderCreate, yomk::msgs::plug_sys::CreateInstanceReq::shared(loaderReq));
         if (resp.status != yomk::payload::ResStatus::Succeeded)
         {
             return resp;
@@ -258,7 +258,7 @@ yomk::payload::Response YomkPluginManager::destroyInstance(YomkConstMsgPtr pkg)
 {
     try
     {
-        auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::DestroyReq>(pkg);
+        auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::DestroyInstanceReq>(pkg);
         if (!req)
         {
             return {yomk::payload::ResStatus::Failed, req.error()};

@@ -36,7 +36,7 @@ struct PluginInfo
  * @brief Instance creation request
  */
 // @zh: 实例创建请求。
-struct CreateReq
+struct CreateInstanceReq
 {
     std::string pluginName;   // 插件名
     // 调用方指定的实例裸名（同一插件内唯一）；Manager 拼接限定名 插件名.实例名 后传给插件
@@ -48,7 +48,7 @@ struct CreateReq
  * @brief Instance destruction request
  */
 // @zh: 实例销毁请求。
-struct DestroyReq
+struct DestroyInstanceReq
 {
     std::string pluginName;   // 插件名
     std::string instanceName;   // 实例裸名（同一插件内唯一）
@@ -58,7 +58,7 @@ struct DestroyReq
  * @brief Manifest build request
  */
 // @zh: 清单构建请求。
-struct BuildReq
+struct BuildPlugSysReq
 {
     std::string manifestPath;   // manifest.yomk 清单文件路径
 };

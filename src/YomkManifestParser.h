@@ -24,6 +24,6 @@ public:
 
 private:
     // 请求接口:注释给出 入参消息 -> 响应 data 消息
-    yomk::payload::Response parse(YomkConstMsgPtr pkg);   // BuildReq manifestPath -> ManifestParseResult
+    yomk::payload::Response parse(YomkConstMsgPtr pkg);   // BuildPlugSysReq manifestPath -> ManifestParseResult
 };
 }  // namespace yomk::service::plug_sys

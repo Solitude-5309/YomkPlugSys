@@ -306,7 +306,7 @@ int main()
     writeManifest("m-i1.yomk", "#! yomk_plug_sys\n[p1]\nlib = libTestPlugin.so\nconfig = inst.txt\n");
     auto parseResp = yomk::server()
                          .url(yomk::url::plug_sys::kParse)
-                         .msg(yomk::msgs::plug_sys::BuildReq::shared(yomk::payload::plug_sys::BuildReq{fp("m-i1.yomk")}))
+                         .msg(yomk::msgs::plug_sys::BuildPlugSysReq::shared(yomk::payload::plug_sys::BuildPlugSysReq{fp("m-i1.yomk")}))
                          .request();
     auto parseDump = yomk::msgs::unpack<yomk::msgs::plug_sys::ManifestParseResult>(parseResp.data);
     check(
@@ -319,7 +319,7 @@ int main()
     writeManifest("m-i2.yomk", "#! yomk_plug_sys\n# c\n[p2]\nfoo = bar\n");
     auto badParseResp = yomk::server()
                             .url(yomk::url::plug_sys::kParse)
-                            .msg(yomk::msgs::plug_sys::BuildReq::shared(yomk::payload::plug_sys::BuildReq{fp("m-i2.yomk")}))
+                            .msg(yomk::msgs::plug_sys::BuildPlugSysReq::shared(yomk::payload::plug_sys::BuildPlugSysReq{fp("m-i2.yomk")}))
                             .request();
     expectNo(badParseResp, "manifest line 4: unknown key 'foo'", "I2 parse service reports line number");
 

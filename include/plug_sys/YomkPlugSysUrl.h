@@ -55,7 +55,7 @@ inline constexpr const char* kBuildDesc = R"(
 解析构建清单并编排插件加载与实例创建（清单解析委派 Parser，加载/创建委派 Manager）；与 /get_build_info 的边界：本端点执行构建动作，/get_build_info 仅回读最近一次构建快照。
 
 # Inputs
-data 为 BuildReq 包（d.manifestPath 指向 manifest.yomk 清单文件）。
+data 为 BuildPlugSysReq 包（d.manifestPath 指向 manifest.yomk 清单文件）。
 
 # Outputs
 data 为 BuilderInfo 包（path 清单路径、result 构建结果、plugins/instances 计数、entries 已创建实例条目），msg "ok"。
@@ -64,7 +64,7 @@ data 为 BuilderInfo 包（path 清单路径、result 构建结果、plugins/ins
 同步执行；加载插件 so、创建实例并登记实例 cfgPath（仅登记不读取）；记录最近一次构建信息供 /get_build_info 查询；重复 build 对已加载 so 幂等跳过，仅补载缺失项。
 
 # Notes
-前置条件 manifestPath 指向合法清单文件；Failed=请求包非 BuildReq（unpack 判空兜错）/清单解析失败/插件加载或实例创建失败（透传内部服务原因）。
+前置条件 manifestPath 指向合法清单文件；Failed=请求包非 BuildPlugSysReq（unpack 判空兜错）/清单解析失败/插件加载或实例创建失败（透传内部服务原因）。
 )";
 
 inline constexpr const char* kGetVersionDesc = R"(
@@ -276,7 +276,7 @@ inline constexpr const char* kMgrCreateInstanceDesc = R"(
 为已加载插件创建实例，以限定名（插件名.实例名）传给插件并登记实例表。
 
 # Inputs
-data 为 CreateReq 包（d.pluginName 插件名、d.instanceName 实例裸名非空且组内唯一、d.instanceCfgPath 可选配置路径）。
+data 为 CreateInstanceReq 包（d.pluginName 插件名、d.instanceName 实例裸名非空且组内唯一、d.instanceCfgPath 可选配置路径）。
 
 # Outputs
 data 为 String 包（实例裸名，非限定名），msg "ok"。
@@ -285,7 +285,7 @@ data 为 String 包（实例裸名，非限定名），msg "ok"。
 同步执行；写实例表；执行插件工厂；instanceCfgPath 仅透传登记不读取；非幂等——每次调用创建新实例，重名返回 Failed。
 
 # Notes
-Failed=请求包非 CreateReq（unpack 判空兜错）/instanceName 为空/插件未加载/实例重名/创建期间插件被卸载。
+Failed=请求包非 CreateInstanceReq（unpack 判空兜错）/instanceName 为空/插件未加载/实例重名/创建期间插件被卸载。
 )";
 
 inline constexpr const char* kMgrDestroyInstanceDesc = R"(
@@ -293,7 +293,7 @@ inline constexpr const char* kMgrDestroyInstanceDesc = R"(
 按插件名+实例裸名移出实例表，锁外析构实例（触发 delete_instance）。
 
 # Inputs
-data 为 DestroyReq 包（d.pluginName 插件名、d.instanceName 实例裸名）。
+data 为 DestroyInstanceReq 包（d.pluginName 插件名、d.instanceName 实例裸名）。
 
 # Outputs
 data 为 String 包（"ok"），msg "ok"。
@@ -302,7 +302,7 @@ data 为 String 包（"ok"），msg "ok"。
 同步执行；写实例表；析构插件实例；非幂等——实例不存在返回 Failed。
 
 # Notes
-前置条件实例存在；Failed=请求包非 DestroyReq（unpack 判空兜错）/实例不存在。
+前置条件实例存在；Failed=请求包非 DestroyInstanceReq（unpack 判空兜错）/实例不存在。
 )";
 
 inline constexpr const char* kMgrListDesc = R"(
@@ -446,7 +446,7 @@ inline constexpr const char* kLoaderCreateDesc = R"(
 调用插件工厂创建实例（限定名+cfgPath 透传），登记存活表（weak 引用）后随响应返回。
 
 # Inputs
-data 为 CreateReq 包（d.pluginName 插件名、d.instanceName 限定名、d.instanceCfgPath 可选配置路径）。
+data 为 CreateInstanceReq 包（d.pluginName 插件名、d.instanceName 限定名、d.instanceCfgPath 可选配置路径）。
 
 # Outputs
 data 为 PluginInstance 包（持有实例智能指针，deleter 绑定该库 delete_instance），msg "ok"。
@@ -455,7 +455,7 @@ data 为 PluginInstance 包（持有实例智能指针，deleter 绑定该库 de
 同步执行；写存活表；持锁执行插件工厂代码（与 unload 的 dlclose 互斥）；非幂等——每次调用产生新实例。
 
 # Notes
-前置条件插件已加载；Failed=请求包非 CreateReq（unpack 判空兜错）/插件未加载/工厂返回空。
+前置条件插件已加载；Failed=请求包非 CreateInstanceReq（unpack 判空兜错）/插件未加载/工厂返回空。
 )";
 
 inline constexpr const char* kLoaderDeleteDesc = R"(
@@ -480,7 +480,7 @@ inline constexpr const char* kParseDesc = R"(
 解析构建清单文件为结构化结果（纯解析无状态）。
 
 # Inputs
-data 为 BuildReq 包（d.manifestPath 指向 manifest.yomk 清单文件）。
+data 为 BuildPlugSysReq 包（d.manifestPath 指向 manifest.yomk 清单文件）。
 
 # Outputs
 data 为 ManifestParseResult 包（dir=清单所在目录，entries=实例块表），msg "ok"。
@@ -489,6 +489,6 @@ data 为 ManifestParseResult 包（dir=清单所在目录，entries=实例块表
 同步纯读（读文件+解析），不修改任何状态；幂等。
 
 # Notes
-Failed=请求包非 BuildReq（unpack 判空兜错）/清单不可读/格式非法。
+Failed=请求包非 BuildPlugSysReq（unpack 判空兜错）/清单不可读/格式非法。
 )";
 }  // namespace yomk::url::plug_sys

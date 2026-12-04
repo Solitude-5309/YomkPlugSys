@@ -51,7 +51,7 @@ public:
     {
         return yomk::server()
             .url(yomk::url::plug_sys::kBuild)
-            .msg(yomk::msgs::plug_sys::BuildReq::shared(yomk::payload::plug_sys::BuildReq{m_manifestPath}))
+            .msg(yomk::msgs::plug_sys::BuildPlugSysReq::shared(yomk::payload::plug_sys::BuildPlugSysReq{m_manifestPath}))
             .request();
     }
 

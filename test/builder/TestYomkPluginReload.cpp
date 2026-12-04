@@ -159,13 +159,13 @@ int main()
     check(listInstances().size() == 2, "R1 instances still two after rejected loads");
 
     // ---------- R2 存活表递减：destroy 后引用保护随之解除 ----------
-    yomk::payload::plug_sys::DestroyReq dreq;
+    yomk::payload::plug_sys::DestroyInstanceReq dreq;
     dreq.pluginName = "TestPlugin";
     dreq.instanceName = "r-b";
-    check(isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request()), "R2 destroy r-b ok");
+    check(isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyInstanceReq::shared(dreq)).request()), "R2 destroy r-b ok");
     expectNo(yomk::plug_sys().plugin_name("TestPlugin").try_unload(), "instances still alive", "R2 try_unload rejects after destroy r-b");
     dreq.instanceName = "r-a";
-    check(isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request()), "R2 destroy r-a ok");
+    check(isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyInstanceReq::shared(dreq)).request()), "R2 destroy r-a ok");
     check(listInstances().empty(), "R2 instances empty after all destroys");
 
     // ---------- R3 空卸与重载循环 ----------
@@ -188,7 +188,7 @@ int main()
     // R4 前置清理：destroy 重载实例（插件保持已加载）
     dreq.instanceName = "r3-i1";
     check(
-        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(dreq)).request()),
+        isOk(yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyInstanceReq::shared(dreq)).request()),
         "R3 destroy r3-i1 for R4 prep");
 
     // ---------- R4 多实例强卸 ----------

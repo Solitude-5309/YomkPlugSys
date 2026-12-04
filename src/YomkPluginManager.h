@@ -44,8 +44,8 @@ private:
     yomk::payload::Response load(YomkConstMsgPtr pkg);             // PluginLoadReq -> String pluginName
     yomk::payload::Response tryUnload(YomkConstMsgPtr pkg);        // String pluginName -> ok（有存活实例失败）
     yomk::payload::Response forceUnload(YomkConstMsgPtr pkg);      // String pluginName -> ok（先删全部实例）
-    yomk::payload::Response createInstance(YomkConstMsgPtr pkg);   // CreateReq -> InstanceInfo
-    yomk::payload::Response destroyInstance(YomkConstMsgPtr pkg);  // DestroyReq -> ok
+    yomk::payload::Response createInstance(YomkConstMsgPtr pkg);   // CreateInstanceReq -> InstanceInfo
+    yomk::payload::Response destroyInstance(YomkConstMsgPtr pkg);  // DestroyInstanceReq -> ok
     yomk::payload::Response list(YomkConstMsgPtr pkg);             // 无 -> PluginInfoList（全量列表）
     yomk::payload::Response getPlugin(YomkConstMsgPtr pkg);        // String pluginName -> PluginInfo
     yomk::payload::Response listInstances(YomkConstMsgPtr pkg);    // [String pluginName] -> InstanceInfoList

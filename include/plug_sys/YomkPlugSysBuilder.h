@@ -71,7 +71,7 @@ private:
     YomkServer* m_server = nullptr;
 
     // 请求接口:注释给出 入参消息 -> 响应 data 消息
-    yomk::payload::Response build(YomkConstMsgPtr pkg);               // BuildReq -> BuilderInfo 构建快照
+    yomk::payload::Response build(YomkConstMsgPtr pkg);               // BuildPlugSysReq -> BuilderInfo 构建快照
     yomk::payload::Response getVersion(YomkConstMsgPtr pkg);          // 无 -> String 扩展版本号
     yomk::payload::Response getBuildInfo(YomkConstMsgPtr pkg);        // 无 -> BuilderInfo 最近构建信息
     yomk::payload::Response listPlugins(YomkConstMsgPtr pkg);         // 无 -> PluginInfoList（全量列表）

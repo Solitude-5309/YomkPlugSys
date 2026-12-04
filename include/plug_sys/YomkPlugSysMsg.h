@@ -18,9 +18,9 @@
 // clang-format off
 YOMK_DEFINE_MSG_NS(plug_sys, yomk::payload::plug_sys::PluginLoadReq, PluginLoadReq, d)
 YOMK_DEFINE_MSG_NS(plug_sys, yomk::payload::plug_sys::PluginInfo, PluginInfo, d)
-YOMK_DEFINE_MSG_NS(plug_sys, yomk::payload::plug_sys::CreateReq, CreateReq, d)
-YOMK_DEFINE_MSG_NS(plug_sys, yomk::payload::plug_sys::DestroyReq, DestroyReq, d)
-YOMK_DEFINE_MSG_NS(plug_sys, yomk::payload::plug_sys::BuildReq, BuildReq, d)
+YOMK_DEFINE_MSG_NS(plug_sys, yomk::payload::plug_sys::CreateInstanceReq, CreateInstanceReq, d)
+YOMK_DEFINE_MSG_NS(plug_sys, yomk::payload::plug_sys::DestroyInstanceReq, DestroyInstanceReq, d)
+YOMK_DEFINE_MSG_NS(plug_sys, yomk::payload::plug_sys::BuildPlugSysReq, BuildPlugSysReq, d)
 YOMK_DEFINE_MSG_NS(plug_sys, yomk::payload::plug_sys::InstanceInfo, InstanceInfo, d)
 YOMK_DEFINE_MSG_NS(plug_sys, yomk::payload::plug_sys::ManifestEntry, ManifestEntry, d)
 YOMK_DEFINE_MSG_NS(plug_sys, yomk::payload::plug_sys::ManifestParseResult, ManifestParseResult, d)

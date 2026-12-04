@@ -229,7 +229,7 @@ YomkManifestParser::YomkManifestParser(YomkServer* server) : YomkService(server)
 
 int YomkManifestParser::init()
 {
-    installFunc("/parse", &YomkManifestParser::parse, yomk::msgs::plug_sys::BuildReq::kTypeName, yomk::url::plug_sys::kParseDesc);
+    installFunc("/parse", &YomkManifestParser::parse, yomk::msgs::plug_sys::BuildPlugSysReq::kTypeName, yomk::url::plug_sys::kParseDesc);
     return 0;
 }
 
@@ -237,7 +237,7 @@ yomk::payload::Response YomkManifestParser::parse(YomkConstMsgPtr pkg)
 {
     try
     {
-        auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::BuildReq>(pkg);
+        auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::BuildPlugSysReq>(pkg);
         if (!req)
         {
             return {yomk::payload::ResStatus::Failed, req.error()};

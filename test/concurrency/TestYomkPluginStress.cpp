@@ -119,20 +119,20 @@ static std::vector<yomk::payload::plug_sys::PluginInfo> listPlugins()
 // 白盒：Manager create_instance 直调
 static yomk::payload::Response createInst(const std::string& name)
 {
-    yomk::payload::plug_sys::CreateReq req;
+    yomk::payload::plug_sys::CreateInstanceReq req;
     req.pluginName = "TestPlugin";
     req.instanceName = name;
     req.instanceCfgPath = fp("inst.txt");
-    return yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateReq::shared(req)).request();
+    return yomk::server().url(yomk::url::plug_sys::kMgrCreateInstance).msg(yomk::msgs::plug_sys::CreateInstanceReq::shared(req)).request();
 }
 
 // 白盒：Manager destroy_instance 直调
 static yomk::payload::Response destroyInst(const std::string& name)
 {
-    yomk::payload::plug_sys::DestroyReq req;
+    yomk::payload::plug_sys::DestroyInstanceReq req;
     req.pluginName = "TestPlugin";
     req.instanceName = name;
-    return yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyReq::shared(req)).request();
+    return yomk::server().url(yomk::url::plug_sys::kMgrDestroyInstance).msg(yomk::msgs::plug_sys::DestroyInstanceReq::shared(req)).request();
 }
 
 // S4 create 结果文案白名单：ok 或竞争窗口的合法失败文案（Manager 层 + Loader 层）

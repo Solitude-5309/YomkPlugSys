@@ -47,7 +47,7 @@ private:
     yomk::payload::Response load(YomkConstMsgPtr pkg);             // PluginLoadReq -> String pluginName
     yomk::payload::Response unload(YomkConstMsgPtr pkg);           // String pluginName -> ok（有存活实例拒绝）
     yomk::payload::Response getMeta(YomkConstMsgPtr pkg);          // String pluginName -> PluginInfo
-    yomk::payload::Response createInstance(YomkConstMsgPtr pkg);   // CreateReq -> PluginInstance
+    yomk::payload::Response createInstance(YomkConstMsgPtr pkg);   // CreateInstanceReq -> PluginInstance
     yomk::payload::Response deleteInstance(YomkConstMsgPtr pkg);   // PluginInstance -> ok
 
     // 内部辅助（前置条件:调用方已持锁）

@@ -20,7 +20,7 @@ int YomkPluginLoader::init()
     installFunc("/load", &YomkPluginLoader::load, yomk::msgs::plug_sys::PluginLoadReq::kTypeName, yomk::url::plug_sys::kLoaderLoadDesc);
     installFunc("/unload", &YomkPluginLoader::unload, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kLoaderUnloadDesc);
     installFunc("/get_meta", &YomkPluginLoader::getMeta, yomk::msgs::String::kTypeName, yomk::url::plug_sys::kLoaderGetMetaDesc);
-    installFunc("/create", &YomkPluginLoader::createInstance, yomk::msgs::plug_sys::CreateReq::kTypeName, yomk::url::plug_sys::kLoaderCreateDesc);
+    installFunc("/create", &YomkPluginLoader::createInstance, yomk::msgs::plug_sys::CreateInstanceReq::kTypeName, yomk::url::plug_sys::kLoaderCreateDesc);
     installFunc("/delete", &YomkPluginLoader::deleteInstance, yomk::msgs::plug_sys::PluginInstance::kTypeName, yomk::url::plug_sys::kLoaderDeleteDesc);
     return 0;
 }
@@ -183,7 +183,7 @@ yomk::payload::Response YomkPluginLoader::createInstance(YomkConstMsgPtr pkg)
 {
     try
     {
-        auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::CreateReq>(pkg);
+        auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::CreateInstanceReq>(pkg);
         if (!req)
         {
             return {yomk::payload::ResStatus::Failed, req.error()};

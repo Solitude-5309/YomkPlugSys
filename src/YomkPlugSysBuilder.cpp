@@ -37,7 +37,7 @@ int YomkPlugSysBuilder::init()
         return -1;
     }
 
-    installFunc("/build", &YomkPlugSysBuilder::build, yomk::msgs::plug_sys::BuildReq::kTypeName, yomk::url::plug_sys::kBuildDesc);
+    installFunc("/build", &YomkPlugSysBuilder::build, yomk::msgs::plug_sys::BuildPlugSysReq::kTypeName, yomk::url::plug_sys::kBuildDesc);
     installFunc("/get_version", &YomkPlugSysBuilder::getVersion, "", yomk::url::plug_sys::kGetVersionDesc);
     installFunc("/get_build_info", &YomkPlugSysBuilder::getBuildInfo, "", yomk::url::plug_sys::kGetBuildInfoDesc);
     installFunc("/list_plugins", &YomkPlugSysBuilder::listPlugins, "", yomk::url::plug_sys::kListPluginsDesc);
@@ -68,7 +68,7 @@ yomk::payload::Response YomkPlugSysBuilder::build(YomkConstMsgPtr pkg)
 {
     try
     {
-        auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::BuildReq>(pkg);
+        auto req = yomk::msgs::unpack<yomk::msgs::plug_sys::BuildPlugSysReq>(pkg);
         if (!req)
         {
             return {yomk::payload::ResStatus::Failed, req.error()};
@@ -77,7 +77,7 @@ yomk::payload::Response YomkPlugSysBuilder::build(YomkConstMsgPtr pkg)
         // 清单解析委派给内部服务：本层只消费结构化结果（目录 + 实例块表）
         yomk::payload::Response resp = request(
             yomk::url::plug_sys::kParse,
-            yomk::msgs::plug_sys::BuildReq::shared(yomk::payload::plug_sys::BuildReq{req->d.manifestPath}));
+            yomk::msgs::plug_sys::BuildPlugSysReq::shared(yomk::payload::plug_sys::BuildPlugSysReq{req->d.manifestPath}));
         if (resp.status != yomk::payload::ResStatus::Succeeded)
         {
             recordBuild(req->d.manifestPath, resp.msg, 0, 0, {});
@@ -166,11 +166,11 @@ yomk::payload::Response YomkPlugSysBuilder::build(YomkConstMsgPtr pkg)
             loadedPlugins.insert(pluginName);
 
             // 实例配置路径作为 instanceCfgPath 透传，不读取内容
-            yomk::payload::plug_sys::CreateReq createReq;
+            yomk::payload::plug_sys::CreateInstanceReq createReq;
             createReq.pluginName = pluginName;
             createReq.instanceName = entry.instanceName;
             createReq.instanceCfgPath = instancePath;
-            resp = request(yomk::url::plug_sys::kMgrCreateInstance, yomk::msgs::plug_sys::CreateReq::shared(createReq));
+            resp = request(yomk::url::plug_sys::kMgrCreateInstance, yomk::msgs::plug_sys::CreateInstanceReq::shared(createReq));
             if (resp.status != yomk::payload::ResStatus::Succeeded)
             {
                 std::string msg = lineTag + ": create failed: " + resp.msg;
